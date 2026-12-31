@@ -550,7 +550,7 @@
         // Fever countdown
         if (feverTimer > 0) {
           feverTimer = Math.max(0, feverTimer - dt);
-          hype = (feverTimer / 3.5) * 100;
+          hype = (feverTimer / 3.0) * 100;
           if (feverTimer <= 0) {
             hype = 0;
             vtuberMood = 'idle';
@@ -911,6 +911,42 @@
           ? (Math.floor(time * 12) % 2 ? '#ffe270' : '#ff5e8c')
           : '#ff5e8c';
         ctx.fillRect(263, 6, Math.round((hype / 100) * 48), 4);
+
+        // ---- Big 3-2-1 Final Countdown Overlay ----
+        if (phase === 'play' && timeLeft <= 3 && timeLeft > 0) {
+          const sec = Math.ceil(timeLeft);
+          const frac = timeLeft - Math.floor(timeLeft); // 1.0 -> 0.0 each second
+          const popScale = 1.0 + Math.pow(frac, 2.2) * 0.55;
+          const alpha = Math.min(0.95, 0.45 + frac * 0.55);
+          const countCol = sec === 1 ? '#ff4466' : (sec === 2 ? '#ff9b42' : '#ffe270');
+
+          ctx.save();
+          ctx.translate(160, 86);
+          ctx.scale(popScale, popScale);
+          ctx.globalAlpha = alpha;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          ctx.font = 'bold 58px monospace';
+          ctx.lineWidth = 7;
+          ctx.strokeStyle = '#1a0612';
+          ctx.strokeText(String(sec), 0, 0);
+          ctx.fillStyle = '#000000';
+          ctx.fillText(String(sec), 2, 3);
+          ctx.fillStyle = countCol;
+          ctx.fillText(String(sec), 0, 0);
+
+          ctx.font = 'bold 9px monospace';
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#1a0612';
+          const spurtLabel = sec === 1 ? 'ラスト1秒!!' : 'ラストスパート!';
+          ctx.strokeText(spurtLabel, 0, 34);
+          ctx.fillStyle = '#fff7e8';
+          ctx.fillText(spurtLabel, 0, 34);
+          ctx.restore();
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+        }
 
         // ---- Title Overlay ----
         if (phase === 'title') {
