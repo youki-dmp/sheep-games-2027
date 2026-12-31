@@ -378,10 +378,12 @@
         malletDir = hand === 'L' ? -1 : 1;
 
         const isFever = feverTimer > 0;
+        const isSpurt = timeLeft <= 3;
         const altMult = isAlt ? 1.35 : 1.0;
         const feverMult = isFever ? 2.0 : 1.0;
-        const comboBonus = Math.min(25, Math.floor(combo / 12) * 5);
-        const pts = Math.round((40 + comboBonus) * altMult * feverMult);
+        const spurtMult = isSpurt ? 1.25 : 1.0;
+        const comboBonus = Math.min(45, Math.floor(combo / 10) * 5);
+        const pts = Math.round((40 + comboBonus) * altMult * feverMult * spurtMult);
 
         score += pts;
         stretchM += (isFever ? 0.16 : 0.08) * altMult;
@@ -418,9 +420,10 @@
           life: 0.55,
         });
 
-        // HYPE meter -> FEVER! (tightened for 10-second sprint challenge)
+        // HYPE meter -> FEVER! (boosted during last-3s spurt so late-game gauge surges)
         if (!isFever) {
-          hype = Math.min(100, hype + (isAlt ? 4.0 : 2.6));
+          const hypeGain = (isAlt ? 4.0 : 2.6) * (isSpurt ? 1.25 : 1.0);
+          hype = Math.min(100, hype + hypeGain);
           if (hype >= 100) {
             feverTimer = 3.0;
             hype = 100;
@@ -939,7 +942,7 @@
           ctx.font = 'bold 9px monospace';
           ctx.lineWidth = 3;
           ctx.strokeStyle = '#1a0612';
-          const spurtLabel = sec === 1 ? 'ラスト1秒!!' : 'ラストスパート!';
+          const spurtLabel = sec === 1 ? 'ラスト1秒!! ×1.25' : 'ラストスパート! ×1.25';
           ctx.strokeText(spurtLabel, 0, 34);
           ctx.fillStyle = '#fff7e8';
           ctx.fillText(spurtLabel, 0, 34);
