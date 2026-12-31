@@ -600,7 +600,7 @@
       function getShareText() {
         if (!lastResult) return '';
         const status = phase === 'clear' ? 'ステージクリア！' : '配信チャレンジ終了';
-        return `【SHEEP ROCK! 2027】${status}\nRANK ${lastResult.rank}：${lastResult.title}\nSCORE：${score}（BEST ${bestScore}）\n同接${viewers}人 / TIME：${runTime.toFixed(1)}秒\n「${lastResult.comment}」\n#SHEEPROCK #未年 #VTuber #ロックマン風`;
+        return `【SHEEP ROCK! 2027】${status}\nRANK ${lastResult.rank}：${lastResult.title}\nSCORE：${score}（BEST ${bestScore}）\n同接${viewers}人 / TIME：${runTime.toFixed(1)}秒\n「${lastResult.comment}」\n▶ 遊ぶ: https://youki-dmp.github.io/sheep-games-2027/action.html\n#SHEEPROCK #未年 #VTuber #ロックマン風`;
       }
 
       function updateSharePanel() {
