@@ -123,7 +123,7 @@
           <h1 class="text-base sm:text-lg font-bold tracking-tight">SHEEP MOCHI! 2027 〜新春・爆速もちつき大会〜</h1>
         </div>
         <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-          25秒間ひたすら連打でお餅をつけ！ スコアで全10種類のお餅が完成するよ（交互連打でボーナスUP！）
+          10秒間ひたすら連打でお餅をつけ！ スコアで全10種類のお餅が完成するよ（交互連打で×1.35倍！）
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-1.5 text-xs">
@@ -171,33 +171,34 @@
       <!-- Keyboard Hints (desktop) -->
       <div class="hidden md:flex w-full max-w-[768px] items-center justify-center gap-3 pt-1 text-xs text-[#f5dce2]">
         <span><kbd class="px-1.5 py-0.5 rounded bg-[#4a1828] border border-[#b57a62] font-mono">Z</kbd>/<kbd class="px-1.5 py-0.5 rounded bg-[#4a1828] border border-[#b57a62] font-mono">←</kbd> 左ぺったん</span>
-        <span><kbd class="px-1.5 py-0.5 rounded bg-[#4a1828] border border-[#b57a62] font-mono">X</kbd>/<kbd class="px-1.5 py-0.5 rounded bg-[#4a1828] border border-[#b57a62] font-mono">→</kbd> 右ぺったん（交互連打で×1.35!）</span>
-        <span><kbd class="px-1.5 py-0.5 rounded bg-[#6b2038] border border-[#f5d36c] font-mono">Space</kbd>/<kbd class="px-1.5 py-0.5 rounded bg-[#6b2038] border border-[#f5d36c] font-mono">C</kbd> こねチャンス！</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-[#4a1828] border border-[#b57a62] font-mono">X</kbd>/<kbd class="px-1.5 py-0.5 rounded bg-[#4a1828] border border-[#b57a62] font-mono">→</kbd> 右ぺったん</span>
+        <span class="text-[#ffe270] font-semibold">交互連打で×1.35倍！</span>
       </div>
 
-      <!-- Super Famicom Dual-Thumb Drum-Roll Pad (zero overflow on 360px phones!) -->
+      <!-- Super Famicom Dual-Thumb Drum-Roll Pad (2 giant mash buttons, zero confusion!) -->
       <div id="fc-pad" class="fc-pad md:hidden w-full max-w-[460px] rounded-xl p-1.5 sm:p-2.5 mt-1 overflow-hidden">
-        <div class="fc-face rounded-lg px-3 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-2 overflow-hidden">
+        <div class="fc-face rounded-lg px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between gap-2 overflow-hidden">
           <!-- Left Thumb: Giant Y (Green) Left Pound -->
-          <div id="btn-fc-y" class="sfc-btn sfc-y shrink-0" style="width:82px; height:82px;">
-            <span class="text-xl leading-none">Y</span>
-            <span class="text-[10px] leading-tight mt-0.5">左ぺったん</span>
+          <div id="btn-fc-y" class="sfc-btn sfc-y shrink-0" style="width:92px; height:92px;">
+            <span class="text-2xl leading-none">Y</span>
+            <span class="text-[11px] leading-tight mt-0.5">ぺったん</span>
           </div>
 
-          <!-- Center: A (Red) KONE CHANCE bonus button -->
-          <div id="btn-fc-a" class="sfc-btn sfc-a shrink-0" style="width:56px; height:56px;">
-            <span class="text-sm leading-none">A</span>
-            <span class="text-[9px] leading-tight">こね！</span>
+          <!-- Center Rhythm Tip -->
+          <div class="text-center text-[10px] font-bold text-[#d8d4e6] leading-snug px-1 pointer-events-none">
+            <div class="text-[#ffe270] text-xs">Y ↔ B</div>
+            <div>交互連打で</div>
+            <div class="text-[#ff9eb0]">×1.35倍!</div>
           </div>
 
           <!-- Right Thumb: Giant B (Yellow) Right Pound -->
-          <div id="btn-fc-b" class="sfc-btn sfc-b shrink-0" style="width:82px; height:82px;">
-            <span class="text-xl leading-none">B</span>
-            <span class="text-[10px] leading-tight mt-0.5">右ぺったん</span>
+          <div id="btn-fc-b" class="sfc-btn sfc-b shrink-0" style="width:92px; height:92px;">
+            <span class="text-2xl leading-none">B</span>
+            <span class="text-[11px] leading-tight mt-0.5">ぺったん</span>
           </div>
         </div>
         <div class="flex items-center justify-between gap-2 px-1.5 pt-2 text-[10px] font-bold tracking-wider text-[#43424f]">
-          <span class="truncate">SUPER HITSUJI PAD ・ Y↔B交互連打で超加速!</span>
+          <span class="truncate">SUPER HITSUJI PAD ・ 10秒スプリント!</span>
           <button id="btn-fc-start" type="button" class="fc-pill-btn shrink-0 px-3 py-1 rounded-full text-[10px] font-bold tracking-wide leading-none whitespace-nowrap">
             START / リセット
           </button>
@@ -228,7 +229,7 @@
 
       const W = 320;
       const H = 224;
-      const ROUND_SEC = 25;
+      const ROUND_SEC = 10;
 
       const MD = window.MochiData;
       const MA = window.MochiAudio;
@@ -263,20 +264,14 @@
       let mochiSquash = 0; // >0 squished flat, <0 stretched up
       let mochiVel = 0;
       let impactFlash = 0;
-
-      // Kone Chance (Listener water-flip bonus!)
-      let koneActive = false;
-      let koneTimer = 0;
-      let koneCooldown = 5.5;
-      let koneSuccessAnim = 0;
-      let koneCount = 0;
+      let listenerFlipAnim = 0;
 
       // VTuber dialogue & listener comments
-      let vtuberMood = 'idle'; // idle | happy | excited | kone
+      let vtuberMood = 'idle'; // idle | happy | excited
       let vtuberMoodTimer = 0;
       let dialogue = '2027年もこもこもちつき！\nY・Bれんだでスタート♪';
       let streamComments = [];
-      let commentTimer = 1.2;
+      let commentTimer = 1.0;
       let particles = [];
       let floatTexts = [];
       let snow = [];
@@ -357,11 +352,7 @@
         mochiSquash = 0;
         mochiVel = 0;
         impactFlash = 0;
-        koneActive = false;
-        koneTimer = 0;
-        koneCooldown = 4.8;
-        koneSuccessAnim = 0;
-        koneCount = 0;
+        listenerFlipAnim = 0;
         resultMochi = null;
         isNewUnlock = false;
         particles = [];
@@ -370,7 +361,7 @@
 
         updateSharePanel();
         setDialogue(pick(MD.VTUBER_LINES.start), 'happy', 2.0);
-        pushComment('もちつきスタート！', '#ffe270', true);
+        pushComment('10秒もちつきスタート！', '#ffe270', true);
         pushComment('よいしょー！！', '#ffffff');
         pushComment('連打がんばれ〜', '#ffb3c6');
         MA.playStart();
@@ -389,12 +380,12 @@
         const isFever = feverTimer > 0;
         const altMult = isAlt ? 1.35 : 1.0;
         const feverMult = isFever ? 2.0 : 1.0;
-        const comboBonus = Math.min(40, Math.floor(combo / 6) * 5);
-        const pts = Math.round((48 + comboBonus) * altMult * feverMult);
+        const comboBonus = Math.min(35, Math.floor(combo / 6) * 5);
+        const pts = Math.round((50 + comboBonus) * altMult * feverMult);
 
         score += pts;
-        stretchM += (isFever ? 0.14 : 0.07) * altMult;
-        viewers += isFever ? 9 : (isAlt ? 5 : 3);
+        stretchM += (isFever ? 0.16 : 0.08) * altMult;
+        viewers += isFever ? 12 : (isAlt ? 6 : 4);
 
         // Visual slam & bounce!
         malletSwing = 1.0;
@@ -402,6 +393,12 @@
         mochiVel = -8.5;
         impactFlash = 0.08;
         shake = isFever ? 3.5 : (isAlt ? 2.2 : 1.4);
+
+        // Listener helper automatically flips the mochi every 6 hits for fun!
+        if (hits % 6 === 0) {
+          listenerFlipAnim = 0.22;
+          spawnParticles(168, 146, '#70e8ff', 4);
+        }
 
         const mx = 160;
         const my = 148;
@@ -421,11 +418,11 @@
           life: 0.55,
         });
 
-        // HYPE meter -> FEVER!
+        // HYPE meter -> FEVER! (tuned for exciting 10-second sprint)
         if (!isFever) {
-          hype = Math.min(100, hype + (isAlt ? 4.4 : 3.0));
+          hype = Math.min(100, hype + (isAlt ? 5.6 : 4.0));
           if (hype >= 100) {
-            feverTimer = 6.0;
+            feverTimer = 3.5;
             hype = 100;
             shake = 6;
             setDialogue(pick(MD.VTUBER_LINES.fever), 'excited', 3.0);
@@ -435,44 +432,15 @@
           }
         }
 
-        if (hits % 18 === 0 && !isFever) {
+        if (hits % 14 === 0 && !isFever) {
           setDialogue(pick(altStreak >= 4 ? MD.VTUBER_LINES.perfect : MD.VTUBER_LINES.good), 'happy', 1.4);
         }
         MA.playPound(combo, isFever, isAlt);
       }
 
-      function triggerKone() {
-        if (phase !== 'play') return;
-        if (!koneActive) {
-          // Gentle feedback if tapped early: still counts as a small pound so mashing never feels broken!
-          pound(lastHand === 'L' ? 'R' : 'L');
-          return;
-        }
-        koneActive = false;
-        koneTimer = 0;
-        koneCooldown = 4.5 + Math.random() * 2.0;
-        koneSuccessAnim = 0.55;
-        koneCount++;
-
-        const bonus = feverTimer > 0 ? 1200 : 750;
-        score += bonus;
-        stretchM += 1.8;
-        viewers += 85;
-        hype = Math.min(100, hype + 28);
-        shake = 5;
-        mochiSquash = -0.9; // big stretchy bounce up!
-        spawnParticles(160, 144, '#70e8ff', 12);
-        spawnParticles(160, 144, '#ffe270', 10);
-        floatTexts.push({ x: 160, y: 120, text: `こね成功! +${bonus}`, col: '#ffe252', life: 0.95 });
-        setDialogue(pick(MD.VTUBER_LINES.kone), 'excited', 2.0);
-        pushComment(pick(MD.CHEER_COMMENTS.kone), '#70e8ff', true);
-        MA.playKone();
-      }
-
       function finishRound() {
         phase = 'result';
         resultLockUntil = performance.now() + 850;
-        koneActive = false;
         resultMochi = getCurrentTier();
 
         const prevUnlocked = Array.isArray(saveData.unlocked) ? saveData.unlocked : [];
@@ -500,7 +468,7 @@
       function getShareText() {
         if (!resultMochi) return '';
         const unlockedCnt = (saveData.unlocked || []).length;
-        return `【SHEEP MOCHI! 2027 もちつき結果】\n完成：${resultMochi.name}（RANK ${resultMochi.rank}）\nSCORE：${score.toLocaleString()} / ${hits}回ぺったん！\nお餅の伸び：${stretchM.toFixed(1)}m（図鑑 ${unlockedCnt}/${MD.MOCHI_TYPES.length}種）\n「${resultMochi.comment}」\n▶ 遊ぶ: https://youki-dmp.github.io/sheep-games-2027/mochi.html\n#SHEEPMOCHI #未年 #VTuber #お正月`;
+        return `【SHEEP MOCHI! 2027】\n完成：${resultMochi.name}（${resultMochi.rank}）\nSCORE ${score.toLocaleString()} / ${hits}回 / 伸び${stretchM.toFixed(1)}m\n図鑑 ${unlockedCnt}/${MD.MOCHI_TYPES.length}種\n▶ https://youki-dmp.github.io/sheep-games-2027/mochi.html\n#SHEEPMOCHI #未年 #VTuber`;
       }
 
       function updateSharePanel() {
@@ -550,7 +518,7 @@
         if (shake > 0) shake = Math.max(0, shake - dt * 18);
         if (impactFlash > 0) impactFlash = Math.max(0, impactFlash - dt);
         if (malletSwing > 0) malletSwing = Math.max(0, malletSwing - dt * 7.5);
-        if (koneSuccessAnim > 0) koneSuccessAnim = Math.max(0, koneSuccessAnim - dt);
+        if (listenerFlipAnim > 0) listenerFlipAnim = Math.max(0, listenerFlipAnim - dt);
         if (vtuberMoodTimer > 0) {
           vtuberMoodTimer -= dt;
           if (vtuberMoodTimer <= 0 && phase === 'play') vtuberMood = feverTimer > 0 ? 'excited' : 'idle';
@@ -561,7 +529,7 @@
         mochiSquash += mochiVel * dt;
 
         // BGM
-        const urgent = phase === 'play' && timeLeft <= 5;
+        const urgent = phase === 'play' && timeLeft <= 3;
         MA.updateBgm(dt, phase === 'play', feverTimer > 0, urgent);
 
         if (phase !== 'play') return;
@@ -569,7 +537,7 @@
         // Countdown
         timeLeft = Math.max(0, timeLeft - dt);
         const curSec = Math.ceil(timeLeft);
-        if (curSec <= 5 && curSec > 0 && curSec < lastTickSec) {
+        if (curSec <= 3 && curSec > 0 && curSec < lastTickSec) {
           MA.playTick(true);
           pushComment(`あと${curSec}びょう！！`, '#ff85a8', true);
         }
@@ -582,34 +550,17 @@
         // Fever countdown
         if (feverTimer > 0) {
           feverTimer = Math.max(0, feverTimer - dt);
-          hype = (feverTimer / 6.0) * 100;
+          hype = (feverTimer / 3.5) * 100;
           if (feverTimer <= 0) {
             hype = 0;
             vtuberMood = 'idle';
           }
         }
 
-        // Kone Chance scheduler
-        if (koneActive) {
-          koneTimer -= dt;
-          if (koneTimer <= 0) {
-            koneActive = false;
-            koneCooldown = 4.2 + Math.random() * 1.8;
-          }
-        } else if (timeLeft > 2.5) {
-          koneCooldown -= dt;
-          if (koneCooldown <= 0) {
-            koneActive = true;
-            koneTimer = 2.4;
-            pushComment('いま！こねチャンス[A]！', '#70e8ff', true);
-            setDialogue('リスナーさんがこねてる！\n[A]でボーナスだよ！', 'happy', 2.0);
-          }
-        }
-
         // Ambient comments
         commentTimer -= dt;
         if (commentTimer <= 0) {
-          commentTimer = feverTimer > 0 ? 1.1 : 1.9 + Math.random() * 1.2;
+          commentTimer = feverTimer > 0 ? 0.9 : 1.5 + Math.random() * 0.9;
           const pool = feverTimer > 0 ? MD.CHEER_COMMENTS.fever : MD.CHEER_COMMENTS.normal;
           pushComment(pick(pool), feverTimer > 0 ? '#ffe270' : '#f5e8ff');
         }
@@ -706,10 +657,10 @@
 
       // Cute Listener Mascot ("ひつじ民") on right side of mortar!
       function drawListenerHelper(ox, oy) {
-        const jump = koneActive
-          ? Math.round(Math.abs(Math.sin(time * 14)) * -8)
-          : (feverTimer > 0 ? Math.round(Math.abs(Math.sin(time * 12)) * -5) : Math.round(Math.sin(time * 5) * 1));
-        const reach = koneSuccessAnim > 0 ? -10 : (koneActive ? -4 : 0);
+        const jump = feverTimer > 0
+          ? Math.round(Math.abs(Math.sin(time * 12)) * -5)
+          : Math.round(Math.sin(time * 5) * 1);
+        const reach = listenerFlipAnim > 0 ? -8 : 0;
         const x = ox + reach;
         const y = oy + jump;
 
@@ -735,8 +686,8 @@
         ctx.fillRect(x + 4, y + 18, 2, 2);
         ctx.fillRect(x + 16, y + 18, 2, 2);
 
-        // Water splash or cheer uchiwa fan
-        if (koneActive || koneSuccessAnim > 0) {
+        // Auto water-flip or cheer uchiwa fan
+        if (listenerFlipAnim > 0) {
           ctx.fillStyle = '#70e8ff';
           ctx.fillRect(x - 10, y + 14, 10, 6);
           ctx.fillStyle = '#ffffff';
@@ -884,17 +835,6 @@
         drawListenerHelper(206, 134);
         drawMortarAndMochi(160, 148);
 
-        // KONE CHANCE flashy callout!
-        if (koneActive && phase === 'play') {
-          const blink = Math.floor(time * 12) % 2 === 0;
-          drawBox(102, 74, 116, 24, '#1b0d2e', blink ? '#ffe252' : '#70e8ff', '#3a7bd5');
-          ctx.textAlign = 'center';
-          ctx.font = 'bold 9px monospace';
-          ctx.fillStyle = blink ? '#ffe252' : '#ffffff';
-          ctx.fillText('こねチャンス! [A]', 160, 89);
-          ctx.textAlign = 'left';
-        }
-
         // Particles & Floating Texts
         for (const p of particles) {
           ctx.fillStyle = p.col;
@@ -959,7 +899,7 @@
         ctx.fillText(`LIVE ${viewers}人`, 14, 11);
         ctx.fillStyle = '#ffe270';
         ctx.fillText(`SCORE ${String(score).padStart(5, '0')}`, 88, 11);
-        ctx.fillStyle = timeLeft <= 5 && phase === 'play' ? '#ff5e78' : '#9fe7ff';
+        ctx.fillStyle = timeLeft <= 3 && phase === 'play' ? '#ff5e78' : '#9fe7ff';
         ctx.fillText(`${timeLeft.toFixed(1)}s`, 188, 11);
 
         // HYPE Gauge
@@ -988,7 +928,7 @@
           ctx.fillText('SHEEP MOCHI!', 160, 79);
           ctx.font = '8px monospace';
           ctx.fillStyle = '#ffffff';
-          ctx.fillText('25秒ひたすら連打で全10種のお餅を作ろう!', 160, 102);
+          ctx.fillText('10秒ひたすら連打で全10種のお餅を作ろう!', 160, 102);
           ctx.fillStyle = '#9fe7ff';
           ctx.fillText('Y↔B 交互連打でスコア×1.35倍!', 160, 118);
           ctx.fillStyle = '#ffe270';
@@ -1122,18 +1062,17 @@
         if (phase !== 'play') return;
         if (e.code === 'KeyZ' || e.code === 'ArrowLeft' || e.code === 'KeyA') pound('L');
         else if (e.code === 'KeyX' || e.code === 'ArrowRight' || e.code === 'KeyD') pound('R');
-        else if (e.code === 'Space' || e.code === 'KeyC' || e.code === 'ArrowUp') triggerKone();
+        else if (e.code === 'Space' || e.code === 'KeyC') pound(lastHand === 'L' ? 'R' : 'L');
       });
 
-      // ---- Unified Multi-Touch SFC Dual-Thumb Drum-Roll Pad ----
+      // ---- Unified Multi-Touch Dual-Thumb Drum-Roll Pad (left half = Y, right half = B) ----
       const buzz = (ms = 6) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch {} };
       const fcFaceEl = document.querySelector('#fc-pad .fc-face');
       const btnY = document.getElementById('btn-fc-y');
       const btnB = document.getElementById('btn-fc-b');
-      const btnA = document.getElementById('btn-fc-a');
-      let downY = false, downB = false, downA = false;
+      let downY = false, downB = false;
 
-      function setPadButtons(yOn, bOn, aOn) {
+      function setPadButtons(yOn, bOn) {
         if (yOn && !downY) {
           if (phase === 'title') { MA.init(); startGame(); }
           else if (phase === 'play') { buzz(6); pound('L'); }
@@ -1142,35 +1081,22 @@
           if (phase === 'title') { MA.init(); startGame(); }
           else if (phase === 'play') { buzz(6); pound('R'); }
         }
-        if (aOn && !downA) {
-          if (phase === 'play') { buzz(10); triggerKone(); }
-        }
         downY = yOn;
         downB = bOn;
-        downA = aOn;
         if (btnY) btnY.classList.toggle('is-pressed', yOn);
         if (btnB) btnB.classList.toggle('is-pressed', bOn);
-        if (btnA) btnA.classList.toggle('is-pressed', aOn);
       }
 
       function updatePadFromContacts(points) {
-        if (!btnY || !btnB || !btnA) return;
-        const ry = btnY.getBoundingClientRect();
-        const rb = btnB.getBoundingClientRect();
-        const ra = btnA.getBoundingClientRect();
-        const yx = ry.left + ry.width / 2, yy = ry.top + ry.height / 2;
-        const bx = rb.left + rb.width / 2, by = rb.top + rb.height / 2;
-        const ax = ra.left + ra.width / 2, ay = ra.top + ra.height / 2;
-        const rY = ry.width * 0.65;
-        const rB = rb.width * 0.65;
-        const rA = ra.width * 0.65;
-        let y = false, b = false, a = false;
+        if (!fcFaceEl) return;
+        const fr = fcFaceEl.getBoundingClientRect();
+        const midX = fr.left + fr.width / 2;
+        let y = false, b = false;
         for (const pt of points) {
-          if (Math.hypot(pt.clientX - yx, pt.clientY - yy) <= rY) y = true;
-          else if (Math.hypot(pt.clientX - bx, pt.clientY - by) <= rB) b = true;
-          else if (Math.hypot(pt.clientX - ax, pt.clientY - ay) <= rA) a = true;
+          if (pt.clientX < midX) y = true;
+          else b = true;
         }
-        setPadButtons(y, b, a);
+        setPadButtons(y, b);
       }
 
       if (fcFaceEl) {
@@ -1218,8 +1144,7 @@
         } else if (phase === 'play') {
           const rect = canvas.getBoundingClientRect();
           const relX = (e.clientX - rect.left) / rect.width;
-          if (koneActive && relX > 0.35 && relX < 0.65) triggerKone();
-          else pound(relX < 0.5 ? 'L' : 'R');
+          pound(relX < 0.5 ? 'L' : 'R');
         }
       });
 
@@ -1292,7 +1217,6 @@
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
         update(dt);
-        if (btnA) btnA.classList.toggle('kone-ready', phase === 'play' && koneActive);
         render();
         requestAnimationFrame(loop);
       }
