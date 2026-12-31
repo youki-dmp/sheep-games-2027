@@ -380,8 +380,8 @@
         const isFever = feverTimer > 0;
         const altMult = isAlt ? 1.35 : 1.0;
         const feverMult = isFever ? 2.0 : 1.0;
-        const comboBonus = Math.min(35, Math.floor(combo / 6) * 5);
-        const pts = Math.round((50 + comboBonus) * altMult * feverMult);
+        const comboBonus = Math.min(25, Math.floor(combo / 12) * 5);
+        const pts = Math.round((40 + comboBonus) * altMult * feverMult);
 
         score += pts;
         stretchM += (isFever ? 0.16 : 0.08) * altMult;
@@ -418,11 +418,11 @@
           life: 0.55,
         });
 
-        // HYPE meter -> FEVER! (tuned for exciting 10-second sprint)
+        // HYPE meter -> FEVER! (tightened for 10-second sprint challenge)
         if (!isFever) {
-          hype = Math.min(100, hype + (isAlt ? 5.6 : 4.0));
+          hype = Math.min(100, hype + (isAlt ? 4.0 : 2.6));
           if (hype >= 100) {
-            feverTimer = 3.5;
+            feverTimer = 3.0;
             hype = 100;
             shake = 6;
             setDialogue(pick(MD.VTUBER_LINES.fever), 'excited', 3.0);

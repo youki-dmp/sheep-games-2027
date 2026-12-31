@@ -15,7 +15,7 @@
       id: 'plain_mochi',
       name: 'ほっかほか白丸餅',
       rank: 'C+',
-      minScore: 800,
+      minScore: 1400,
       col: '#f4f7ff',
       tag: '王道もち',
       comment: 'できたてホカホカ〜！つるんと可愛い白丸餅、まずはお雑煮でいただきたいメェ！'
@@ -24,7 +24,7 @@
       id: 'grilled_mochi',
       name: 'ぷっくり焼き餅',
       rank: 'B',
-      minScore: 1800,
+      minScore: 3000,
       col: '#e89b48',
       tag: '香ばしプクッ',
       comment: 'ぷっくり膨らんで最高の焼き色〜！こげ目の香ばしさだけで白米いけちゃうメェ！'
@@ -33,7 +33,7 @@
       id: 'kinako_mochi',
       name: 'ふわ甘きなこ餅',
       rank: 'B+',
-      minScore: 3000,
+      minScore: 5200,
       col: '#e6b84c',
       tag: 'きなこ爆盛',
       comment: 'ふわっふわのきなこ山盛り〜！配信中にむせないように気をつけて食べるメェ…ｹﾞﾎｯ！'
@@ -42,7 +42,7 @@
       id: 'isobe_mochi',
       name: 'パリッと磯辺焼き',
       rank: 'A',
-      minScore: 4500,
+      minScore: 8000,
       col: '#3b8c52',
       tag: '海苔パリッ',
       comment: '甘じょっぱいお醤油とパリパリ海苔の最強タッグ！リスナーのみんなも夜食テロくらえメェ！'
@@ -51,7 +51,7 @@
       id: 'zunda_mochi',
       name: 'ずんだもこもこ餅',
       rank: 'A+',
-      minScore: 6200,
+      minScore: 11000,
       col: '#74d649',
       tag: 'もこもこ緑',
       comment: '枝豆たっぷりもこもこずんだ〜！ひつじの毛並みみたいで親近感わくメェ！'
@@ -60,7 +60,7 @@
       id: 'ichigo_daifuku',
       name: '極上いちご大福',
       rank: 'S',
-      minScore: 8200,
+      minScore: 14000,
       col: '#ff4d79',
       tag: '映えスイーツ',
       comment: '真っ赤ないちごがひょっこり！甘酸っぱくてスーパーチャット級の極上スイーツだメェ！'
@@ -69,7 +69,7 @@
       id: 'kohaku_kagami',
       name: '開運・紅白鏡餅',
       rank: 'S+',
-      minScore: 10500,
+      minScore: 16800,
       col: '#ff5252',
       tag: '紅白めでたい',
       comment: 'おめでたさMAXの紅白鏡餅〜！2027年のガチャ運も配信運もぜ〜んぶ大吉間違いなしメェ！'
@@ -78,7 +78,7 @@
       id: 'golden_sheep',
       name: '黄金ひつじ鏡餅',
       rank: 'SS',
-      minScore: 13500,
+      minScore: 19500,
       col: '#ffd740',
       tag: '2027年主役',
       comment: 'まぶしっ！！黄金に輝くひつじ年スペシャル鏡餅！今年の覇権はボクたちひつじのものだメェ〜！'
@@ -87,7 +87,7 @@
       id: 'cosmic_stretch',
       name: '伝説の宇宙のび〜る餅',
       rank: 'SSS',
-      minScore: 17000,
+      minScore: 22000,
       col: '#b388ff',
       tag: '銀河級神餅',
       comment: '大気圏突破して銀河まで伸びちゃったメェ〜！！全宇宙のリスナーに届け、伝説の2027年神餅！'
