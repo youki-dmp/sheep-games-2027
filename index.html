@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 新春・未年VTuberミニゲーム集</title>
+  <meta name="description" content="2027年・未年のお正月に遊べるSFC風ドット絵ミニゲーム集！おみくじ連鎖パズル＆ロックマン風横スクロールアクション。" />
+  <style>
+    :root {
+      --bg: #1a0b16;
+      --bg2: #2c1020;
+      --card: #241224;
+      --border: #d9b452;
+      --text: #fff7e8;
+      --muted: #dec4d0;
+      --accent: #ffe270;
+      --pink: #ff85a8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      color: var(--text);
+      background:
+        repeating-linear-gradient(45deg, rgba(255,226,112,0.04) 0 12px, transparent 12px 24px),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+      padding: 20px 14px 40px;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      padding: 18px 14px 22px;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(64,18,34,0.92), rgba(32,12,26,0.92));
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+      margin-bottom: 18px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #8f1d36;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 4px 0 8px;
+      font-size: clamp(22px, 5vw, 32px);
+      line-height: 1.25;
+      color: var(--accent);
+      text-shadow: 0 2px 0 #000;
+    }
+    header p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 680px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 18px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.38);
+    }
+    .card-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--pink);
+      letter-spacing: 0.04em;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 20px;
+      color: #fff;
+    }
+    .card p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(12, 6, 18, 0.55);
+      border: 1px solid rgba(217, 180, 82, 0.35);
+      font-size: 12px;
+    }
+    .stat-label { color: #cbb6c2; font-size: 11px; }
+    .stat-val { color: var(--accent); font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; }
+    .play-btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      margin-top: auto;
+      padding: 13px 16px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #ffe270 0%, #e0a92b 100%);
+      color: #2c1404;
+      font-weight: 800;
+      font-size: 15px;
+      border: 2px solid #fff3bf;
+      box-shadow: 0 4px 0 #7a5208;
+      transition: transform 80ms ease;
+    }
+    .play-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #7a5208;
+    }
+    .footer {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+    .ghost-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #f3dce6;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .ghost-btn:hover { background: rgba(255,255,255,0.08); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge">2027 謹賀新年・未年（ひつじどし）</div>
+      <h1>🐑 SFC風 VTuberミニゲーム集</h1>
+      <p>羊の着ぐるみVTuber＆リスナーと遊べる、スマホ対応（スーファミ風Y/Bパッド）レトロゲーム！<br />スコア・称号・プレイ回数はブラウザ（Cookie / localStorage）に自動保存されます。</p>
+    </header>
+
+    <div class="grid">
+      <!-- Puzzle Card -->
+      <section class="card">
+        <div class="card-tag">落ちもの連鎖パズル / 新春60秒運試し</div>
+        <h2>SHEEP DROP! 2027</h2>
+        <p>同じ色を4つ以上つなげて連鎖！ 60秒のスコアで2027年のおみくじ（超大吉〜末吉）を判定します。狭い場所での回転連打で180°クイックターン対応！</p>
+        <div class="stats">
+          <div><div class="stat-label">BEST SCORE</div><div class="stat-val" id="pz-best">0</div></div>
+          <div><div class="stat-label">最高運勢</div><div class="stat-val" id="pz-fortune">-</div></div>
+          <div><div class="stat-label">最大連鎖</div><div class="stat-val" id="pz-chain">0れんさ</div></div>
+          <div><div class="stat-label">プレイ回数</div><div class="stat-val" id="pz-count">0回</div></div>
+        </div>
+        <a class="play-btn" href="./puzzle.html">▶ パズルで遊ぶ</a>
+      </section>
+
+      <!-- Action Card -->
+      <section class="card">
+        <div class="card-tag">ロックマン風横スクロールアクション</div>
+        <h2>SHEEP ROCK! 2027</h2>
+        <p>初日の出と鳥居のステージを駆け抜け、リスナーのコメント支援＆お年玉を拾って巨大鏡餅ボス「カガミモチMk-II」を撃破しよう！Y+B同時押しでジャンプ撃ち！</p>
+        <div class="stats">
+          <div><div class="stat-label">BEST SCORE</div><div class="stat-val" id="ac-best">0</div></div>
+          <div><div class="stat-label">最高RANK</div><div class="stat-val" id="ac-rank">-</div></div>
+          <div><div class="stat-label">最速クリア</div><div class="stat-val" id="ac-time">-</div></div>
+          <div><div class="stat-label">最大同接 / プレイ</div><div class="stat-val" id="ac-viewers">0人 / 0回</div></div>
+        </div>
+        <a class="play-btn" href="./action.html">▶ アクションで遊ぶ</a>
+      </section>
+    </div>
+
+    <div class="footer">
+      <span>※記録はこの端末のブラウザ（Cookie / localStorage）に保存されます。</span>
+      <button class="ghost-btn" id="btn-reset-save">保存データをリセット</button>
+    </div>
+  </div>
+
+  <script src="./save.js"></script>
+  <script>
+    function renderStats() {
+      const pz = window.SheepSave.loadPuzzle();
+      document.getElementById('pz-best').textContent = (pz.highScore || 0).toLocaleString();
+      document.getElementById('pz-fortune').textContent = pz.bestFortune || '-';
+      document.getElementById('pz-chain').textContent = `${pz.maxChain || 0}れんさ`;
+      document.getElementById('pz-count').textContent = `${pz.playCount || 0}回`;
+
+      const ac = window.SheepSave.loadAction();
+      document.getElementById('ac-best').textContent = (ac.bestScore || 0).toLocaleString();
+      document.getElementById('ac-rank').textContent = ac.bestRank || '-';
+      document.getElementById('ac-time').textContent = ac.bestTime !== null ? `${ac.bestTime}s` : '-';
+      document.getElementById('ac-viewers').textContent = `${ac.bestViewers || 0}人 / ${ac.playCount || 0}回`;
+    }
+    renderStats();
+    document.getElementById('btn-reset-save').addEventListener('click', () => {
+      if (confirm('保存したハイスコア・称号データをリセットしますか？')) {
+        window.SheepSave.clearAll();
+        renderStats();
+      }
+    });
+  </script>
+</body>
+</html>

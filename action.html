@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHEEP ROCK! 2027 - 新春VTuber横スクロールアクション</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #1a0b16;
+      --foreground: #fff7e8;
+      --muted-foreground: #dec4d0;
+      --card: #271324;
+      --border: #d9b452;
+      --primary: #ffe270;
+      --primary-foreground: #2c1404;
+    }
+  </style>
+  <script src="./save.js"></script>
+  <style>
+    .pixelated {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .crt-overlay {
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.18) 3px,
+        rgba(0, 0, 0, 0.18) 4px
+      );
+      pointer-events: none;
+    }
+    .game-shell {
+      background: linear-gradient(180deg, #241936 0%, #120c21 100%);
+      border: 3px solid #e6c15c;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 240, 180, 0.2);
+    }
+    .pixel-btn {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.5);
+      transition: transform 60ms ease, box-shadow 60ms ease;
+    }
+    .pixel-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+    }
+    /* Super Famicom-style responsive touch controller */
+    .fc-pad {
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      background: linear-gradient(180deg, #dedee6 0%, #c4c3cf 100%);
+      border: 3px solid #595866;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.75), 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    .fc-face {
+      background: #2c2b33;
+      border: 2px solid #757485;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+    .fc-dpad-zone {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      touch-action: none;
+    }
+    .fc-dpad-arm {
+      position: absolute;
+      background: #3d3b45;
+      border: 2px solid #141317;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+      transition: background 40ms ease;
+    }
+    .fc-dpad-arm.active {
+      background: #6c687a;
+    }
+    .sfc-btn {
+      border-radius: 9999px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition: transform 35ms ease, box-shadow 35ms ease;
+      border: 3px solid #1a1920;
+    }
+    .sfc-y {
+      width: 62px;
+      height: 62px;
+      background: radial-gradient(circle at 35% 30%, #4de08a 0%, #1c9c53 68%, #0f5c30 100%);
+      box-shadow: 0 5px 0 #0a3b1f, inset 0 2px 3px rgba(220, 255, 235, 0.45);
+      color: #f4fff8;
+    }
+    .sfc-b {
+      width: 62px;
+      height: 62px;
+      background: radial-gradient(circle at 35% 30%, #ffe65c 0%, #d4a611 68%, #8a6906 100%);
+      box-shadow: 0 5px 0 #574104, inset 0 2px 3px rgba(255, 252, 220, 0.6);
+      color: #2b1d02;
+    }
+    .sfc-a {
+      width: 44px;
+      height: 44px;
+      background: radial-gradient(circle at 35% 30%, #f0566b 0%, #b32237 68%, #6e101e 100%);
+      box-shadow: 0 4px 0 #420810, inset 0 2px 3px rgba(255, 220, 225, 0.4);
+      color: #fff2f4;
+      opacity: 0.72;
+    }
+    .sfc-a.sp-ready {
+      opacity: 1;
+      box-shadow: 0 0 12px #ffe252, 0 4px 0 #420810, inset 0 2px 3px rgba(255, 255, 255, 0.7);
+      border-color: #fff0a6;
+    }
+    .sfc-x {
+      width: 34px;
+      height: 34px;
+      background: radial-gradient(circle at 35% 30%, #5ea8ff 0%, #2463b8 68%, #143b70 100%);
+      box-shadow: 0 3px 0 #0c2242, inset 0 2px 2px rgba(220, 235, 255, 0.35);
+      color: #e8f2ff;
+      opacity: 0.55;
+    }
+    .sfc-btn.is-pressed {
+      transform: translateY(4px);
+      filter: brightness(1.18);
+    }
+    .fc-pill-btn {
+      background: linear-gradient(180deg, #5c5b69 0%, #383742 100%);
+      border: 2px solid #16151c;
+      box-shadow: 0 3px 0 #16151c;
+      color: #f2f2f7;
+      touch-action: none;
+      transition: transform 35ms ease, box-shadow 35ms ease;
+    }
+    .fc-pill-btn:active, .fc-pill-btn.is-pressed {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #16151c;
+    }
+    .fc-pill-btn.sp-ready {
+      background: linear-gradient(180deg, #ffcf4d 0%, #d48911 100%);
+      color: #241003;
+      border-color: #fff0a6;
+    }
+    .no-touch-callout {
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-3 sm:p-5 flex flex-col items-center">
+  <div class="w-full max-w-4xl space-y-3">
+    <!-- Top Header -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+      <div>
+        <div class="flex items-center gap-2"><a href="./index.html" class="text-xs px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-90 no-underline">← 一覧</a><h1 class="text-base sm:text-lg font-bold tracking-tight">SHEEP ROCK! 2027 〜新春・初日の出ステージ〜</h1></div>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          ロックマン風横スクロール！ リスナーのコメント＆お年玉支援で巨大鏡餅ボスをたおせ！
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <button id="btn-pad" class="hidden sm:inline-flex px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-90 font-medium">
+          コントローラ
+        </button>
+        <button id="btn-sound" class="px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-90 font-medium">
+          ♪ 音: OFF
+        </button>
+        <button id="btn-crt" class="px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-90 font-medium">
+          CRT: ON
+        </button>
+        <button id="btn-restart" class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 font-semibold">
+          スタート / リセット
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Game Frame -->
+    <div class="game-shell rounded-lg p-2 sm:p-3 flex flex-col items-center gap-2">
+      <div class="no-touch-callout relative w-full max-w-[768px] aspect-[320/224] bg-[#140e26] rounded overflow-hidden border-2 border-[#f2d16b]">
+        <canvas id="game" width="320" height="224" class="w-full h-full block pixelated"></canvas>
+        <div id="crt" class="crt-overlay absolute inset-0"></div>
+      </div>
+
+      <!-- Result Share Panel -->
+      <div id="share-panel" class="hidden w-full max-w-[768px] rounded-md border border-[#e6c15c] bg-[#2a1530] p-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#fff4e0]">
+        <div class="min-w-0">
+          <div class="font-bold text-[#ffe270]" id="share-title">結果</div>
+          <div class="text-[#f0d9e4] truncate" id="share-sub">称号</div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+          <button id="btn-share-x" class="px-3 py-1.5 rounded bg-[#111111] border border-[#ffffff44] text-white font-semibold hover:opacity-90">
+            𝕏 で結果をポスト
+          </button>
+          <button id="btn-save-img" class="px-2.5 py-1.5 rounded bg-[#b8324a] border border-[#ff9eb0] text-white font-semibold hover:opacity-90">
+            画像保存
+          </button>
+          <button id="btn-copy" class="px-2.5 py-1.5 rounded bg-[#3b2242] border border-[#d9b452] text-[#ffeeb0] font-semibold hover:opacity-90">
+            文をコピー
+          </button>
+        </div>
+      </div>
+
+      <!-- Keyboard Hint (desktop) -->
+      <div class="hidden md:flex w-full max-w-[768px] items-center justify-center gap-3 pt-1 text-xs text-[#f0e4ff]">
+        <span><kbd class="px-1.5 py-0.5 rounded bg-[#3c2452] border border-[#8e6bb8] font-mono">←→</kbd> 移動</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-[#3c2452] border border-[#8e6bb8] font-mono">Z</kbd>/<kbd class="px-1.5 py-0.5 rounded bg-[#3c2452] border border-[#8e6bb8] font-mono">↑</kbd>/<kbd class="px-1.5 py-0.5 rounded bg-[#3c2452] border border-[#8e6bb8] font-mono">Space</kbd> ジャンプ</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-[#3c2452] border border-[#8e6bb8] font-mono">X</kbd> ショット（長押しチャージ）</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-[#6b2038] border border-[#f5d36c] font-mono">C</kbd> 応援コメント弾幕</span>
+      </div>
+
+      <!-- Super Famicom-Style Big Multi-Touch Controller (fits 360px phones with zero overflow) -->
+      <div id="fc-pad" class="fc-pad md:hidden w-full max-w-[460px] rounded-xl p-1.5 sm:p-2.5 mt-1 overflow-hidden">
+        <div class="fc-face rounded-lg px-2 py-2.5 sm:px-4 sm:py-3.5 flex items-center justify-between gap-1 overflow-hidden">
+          <!-- Left: Cross D-Pad (slide-friendly!) -->
+          <div id="dpad-zone" class="fc-dpad-zone shrink-0" style="width:116px; height:116px;" aria-label="方向キー">
+            <div class="fc-dpad-arm rounded" style="left:40px; top:4px; width:36px; height:108px;"></div>
+            <div id="dpad-left-el" class="fc-dpad-arm rounded-l" style="left:4px; top:40px; width:54px; height:36px; display:flex; align-items:center; justify-content:flex-start; padding-left:8px; color:#d8d0e0; font-size:15px;">◀</div>
+            <div id="dpad-right-el" class="fc-dpad-arm rounded-r" style="left:58px; top:40px; width:54px; height:36px; display:flex; align-items:center; justify-content:flex-end; padding-right:8px; color:#d8d0e0; font-size:15px;">▶</div>
+            <div style="position:absolute; left:44px; top:44px; width:28px; height:28px; border-radius:9999px; background:#232026; border:2px solid #121014; pointer-events:none;"></div>
+          </div>
+
+          <!-- Right: Super Famicom Y (SHOT) / B (JUMP) / A (SP) Diamond Layout (fully inside background!) -->
+          <div id="ab-zone" class="relative shrink-0 no-touch-callout" style="width:144px; height:122px;" aria-label="Y・B・Aボタン">
+            <div class="sfc-btn sfc-x" style="position:absolute; left:55px; top:2px; width:30px; height:30px;">
+              <span class="text-[10px] leading-none">X</span>
+            </div>
+            <div id="btn-fc-y" class="sfc-btn sfc-y" style="position:absolute; left:2px; top:32px; width:56px; height:56px;">
+              <span class="text-base leading-none">Y</span>
+              <span class="text-[9px] leading-tight opacity-95">SHOT</span>
+            </div>
+            <div id="btn-fc-b" class="sfc-btn sfc-b" style="position:absolute; left:44px; bottom:2px; width:56px; height:56px;">
+              <span class="text-base leading-none">B</span>
+              <span class="text-[9px] leading-tight opacity-90">JUMP</span>
+            </div>
+            <div id="btn-fc-a" class="sfc-btn sfc-a" style="position:absolute; right:4px; top:36px; width:40px; height:40px;">
+              <span class="text-xs leading-none">A</span>
+              <span class="text-[8px] leading-tight">SP</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 px-1.5 pt-2 text-[10px] font-bold tracking-wider text-[#43424f]">
+          <span class="truncate">SUPER HITSUI PAD ・ Y+Bでジャンプ撃ち</span>
+          <button id="btn-fc-start" type="button" class="fc-pill-btn shrink-0 px-3 py-1 rounded-full text-[10px] font-bold tracking-wide leading-none whitespace-nowrap">
+            START / リセット
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Strip -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+        <div class="font-semibold">ロックマン風アクション</div>
+        <div class="text-[var(--muted-foreground)]">
+          可変ジャンプ、長押しチャージショット（黄金ひつじバスター）、被弾ノックバック、ボス縦HPバーを搭載。
+        </div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+        <div class="font-semibold">リスナー参加・支援演出</div>
+        <div class="text-[var(--muted-foreground)]">
+          空にコメントが流れ、お年玉・みかん回復・スパチャ3WAY弾が投下！ HYPE満タンで「応援コメント弾幕」発動。
+        </div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+        <div class="font-semibold">ボス「カガミモチMk-II」</div>
+        <div class="text-[var(--muted-foreground)]">
+          鳥居と初日の出ステージの奥に待つ巨大鏡餅ボスを倒すと、クリアタイム＆同接数入りの結果カードをシェア可能！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      const W = 320;
+      const H = 224;
+      const STAGE_W = 1600;
+      const BOSS_ROOM_X = 1280;
+
+      // Audio
+      let audioCtx = null;
+      let soundOn = false;
+      let bgmTimer = 0;
+      let bgmStep = 0;
+      const BGM_STAGE = [
+        392.00, 523.25, 659.25, 587.33, 523.25, 440.00, 392.00, 0,
+        440.00, 523.25, 659.25, 783.99, 659.25, 587.33, 523.25, 0,
+      ];
+      const BGM_BOSS = [
+        220.00, 261.63, 329.63, 220.00, 246.94, 293.66, 392.00, 246.94,
+        261.63, 329.63, 392.00, 329.63, 293.66, 261.63, 246.94, 220.00,
+      ];
+      const BASS = [130.81, 0, 130.81, 146.83, 164.81, 0, 196.00, 146.83];
+
+      function initAudio() {
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      }
+      function beep(freq, dur, type = 'square', vol = 0.04, slide = 0) {
+        if (!soundOn || !audioCtx) return;
+        const t = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + dur);
+      }
+
+      // Input state
+      const keys = { left: false, right: false, jump: false, shot: false };
+      let jumpJustPressed = false;
+      let jumpBufferTimer = 0;
+      let coyoteTimer = 0;
+      let shotWasDown = false;
+      let chargeTime = 0;
+
+      // Stage geometry (platforms)
+      const platforms = [
+        // Ground segments (with a couple of small jump gaps)
+        { x: 0, y: 188, w: 360, h: 40 },
+        { x: 410, y: 188, w: 300, h: 40 },
+        { x: 760, y: 188, w: 280, h: 40 },
+        { x: 1080, y: 188, w: 520, h: 40 },
+        // Floating shrine platforms
+        { x: 190, y: 146, w: 68, h: 10 },
+        { x: 300, y: 120, w: 64, h: 10 },
+        { x: 470, y: 140, w: 80, h: 10 },
+        { x: 600, y: 118, w: 68, h: 10 },
+        { x: 790, y: 142, w: 72, h: 10 },
+        { x: 910, y: 114, w: 72, h: 10 },
+        { x: 1120, y: 144, w: 76, h: 10 },
+        // Boss arena ledge
+        { x: 1360, y: 140, w: 64, h: 10 },
+        { x: 1460, y: 140, w: 64, h: 10 },
+      ];
+
+      const toriis = [90, 440, 820, 1210];
+
+      // Game State
+      let phase = 'title'; // title | play | clear | gameover
+      let time = 0;
+      let runTime = 0;
+      let camX = 0;
+      let score = 0;
+      let bestScore = 0;
+      if (window.SheepSave) { bestScore = window.SheepSave.loadAction().bestScore || 0; } else { try { bestScore = Number(localStorage.getItem('sheep_rock_best') || 0); } catch {} }
+      let viewers = 120;
+      let hype = 35; // 0..100
+      let superTimer = 0; // 3-way rapid fire
+      let shake = 0;
+      let hitStop = 0;
+      let combo = 0;
+      let comboTimer = 0;
+      let bossActive = false;
+      let bossShutter = 0;
+      let bossBarFill = 0; // dramatic fill-up animation (0..1)
+      let bossPhase = 1;
+      let bossDyingTimer = 0;
+      let dropTimer = 5;
+      let commentTimer = 1.5;
+      let lastResult = null;
+      let nextBulletId = 1;
+
+      let player = null;
+      let bullets = [];
+      let eBullets = [];
+      let enemies = [];
+      let items = [];
+      let particles = [];
+      let streamComments = [];
+      let boss = null;
+
+      function resetEntities() {
+        player = {
+          x: 40, y: 140, vx: 0, vy: 0, w: 18, h: 24,
+          dir: 1, grounded: false, hp: 12, maxHp: 12,
+          invuln: 0, hurtTimer: 0, shotPose: 0, shotCd: 0,
+        };
+        bullets = [];
+        eBullets = [];
+        items = [];
+        particles = [];
+        streamComments = [];
+        camX = 0;
+        score = 0;
+        viewers = 120;
+        hype = 35;
+        superTimer = 0;
+        runTime = 0;
+        hitStop = 0;
+        combo = 0;
+        comboTimer = 0;
+        bossActive = false;
+        bossShutter = 0;
+        bossBarFill = 0;
+        bossPhase = 1;
+        bossDyingTimer = 0;
+        dropTimer = 4.5;
+        commentTimer = 0.8;
+        chargeTime = 0;
+        lastResult = null;
+        nextBulletId = 1;
+
+        enemies = [
+          { id: 1, type: 'daruma', x: 220, y: 164, baseY: 164, hp: 3, maxHp: 3, vx: -20, vy: 0, t: 0, hit: 0, cd: 2.0 },
+          { id: 2, type: 'lantern', x: 340, y: 88, baseY: 88, hp: 2, maxHp: 2, vx: -18, vy: 0, t: 0.4, hit: 0, cd: 2.4 },
+          { id: 3, type: 'daruma', x: 520, y: 164, baseY: 164, hp: 3, maxHp: 3, vx: -22, vy: 0, t: 1.0, hit: 0, cd: 1.8 },
+          { id: 4, type: 'cannon', x: 632, y: 98, baseY: 98, hp: 4, maxHp: 4, vx: 0, vy: 0, t: 0, hit: 0, cd: 1.6 },
+          { id: 5, type: 'lantern', x: 740, y: 92, baseY: 92, hp: 2, maxHp: 2, vx: -16, vy: 0, t: 0.2, hit: 0, cd: 2.2 },
+          { id: 6, type: 'daruma', x: 860, y: 164, baseY: 164, hp: 3, maxHp: 3, vx: -24, vy: 0, t: 0.5, hit: 0, cd: 1.8 },
+          { id: 7, type: 'cannon', x: 940, y: 94, baseY: 94, hp: 4, maxHp: 4, vx: 0, vy: 0, t: 0.7, hit: 0, cd: 1.5 },
+          { id: 8, type: 'lantern', x: 1080, y: 86, baseY: 86, hp: 2, maxHp: 2, vx: -15, vy: 0, t: 1.2, hit: 0, cd: 2.0 },
+          { id: 9, type: 'daruma', x: 1170, y: 164, baseY: 164, hp: 3, maxHp: 3, vx: -20, vy: 0, t: 0.8, hit: 0, cd: 1.9 },
+        ];
+
+        boss = {
+          x: 1515, y: 140, vx: 0, vy: 0, w: 40, h: 48,
+          hp: 40, maxHp: 40, hit: 0, state: 'idle', timer: 1.2,
+          grounded: true, dir: -1,
+        };
+      }
+
+      resetEntities();
+
+      function pushStreamComment(text, col = '#ffffff', big = false) {
+        streamComments.push({
+          text,
+          x: W + 8,
+          y: 34 + Math.floor(Math.random() * 68),
+          spd: big ? 82 : 48 + Math.random() * 28,
+          col,
+          big,
+        });
+        if (streamComments.length > 10) streamComments.shift();
+      }
+
+      function spawnParticles(x, y, col, n = 6) {
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i) / n + Math.random() * 0.5;
+          const spd = 30 + Math.random() * 55;
+          particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 20,
+            col,
+            life: 0.35 + Math.random() * 0.25,
+          });
+        }
+      }
+
+      function startGame() {
+        resetEntities();
+        phase = 'play';
+        updateSharePanel();
+        pushStreamComment('あけおめスタート！', '#ffe270', true);
+        pushStreamComment('888888', '#ffffff');
+        pushStreamComment('もこもこかわいい！', '#ffb3c6');
+        beep(523.25, 0.08, 'square', 0.05);
+        setTimeout(() => beep(659.25, 0.08, 'square', 0.05), 70);
+        setTimeout(() => beep(783.99, 0.14, 'square', 0.05), 140);
+      }
+
+      function fireShot(charged = false) {
+        if (phase !== 'play') return;
+        const sx = player.x + (player.dir === 1 ? player.w : -6);
+        const sy = player.y + 10;
+        player.shotPose = 0.16;
+
+        if (charged) {
+          bullets.push({
+            id: nextBulletId++,
+            x: sx, y: sy - 3, vx: player.dir * 270, vy: 0,
+            w: 12, h: 10, dmg: 5, col: '#ffe252', big: true, pierce: true,
+            hitBoss: false, hitIds: new Set(),
+          });
+          spawnParticles(sx, sy + 2, '#ffe252', 6);
+          beep(640, 0.14, 'sawtooth', 0.05, 320);
+          pushStreamComment('黄金ひつじバスター！', '#ffe270');
+        } else if (superTimer > 0) {
+          // 3-way Superchat spread!
+          [-65, 0, 65].forEach(vy => {
+            bullets.push({
+              id: nextBulletId++,
+              x: sx, y: sy, vx: player.dir * 240, vy,
+              w: 7, h: 5, dmg: 1, col: '#ff70a6', big: false, pierce: false,
+              hitBoss: false, hitIds: new Set(),
+            });
+          });
+          beep(520, 0.06, 'square', 0.04, 140);
+        } else {
+          bullets.push({
+            id: nextBulletId++,
+            x: sx, y: sy, vx: player.dir * 235, vy: 0,
+            w: 7, h: 5, dmg: 1, col: '#fff5b8', big: false, pierce: false,
+            hitBoss: false, hitIds: new Set(),
+          });
+          beep(460, 0.05, 'square', 0.035, 110);
+        }
+      }
+
+      function triggerListenerBarrage() {
+        if (phase !== 'play' || hype < 100) return;
+        hype = 0;
+        shake = 5;
+        viewers += 120;
+        score += 400;
+        const cheerWords = ['がんばれー！', 'ナイスー！', 'メェ〜！！', 'スパチャ砲', '神プレイ！', '大吉ビーム'];
+        for (let i = 0; i < 6; i++) {
+          bullets.push({
+            id: nextBulletId++,
+            x: camX + 6 + i * 10,
+            y: 44 + i * 24,
+            vx: 255,
+            vy: 0,
+            w: 14,
+            h: 8,
+            dmg: 2,
+            col: i % 2 === 0 ? '#ffe270' : '#ff70a6',
+            big: true,
+            pierce: true,
+            hitBoss: false,
+            hitIds: new Set(),
+          });
+          pushStreamComment(cheerWords[i], i % 2 === 0 ? '#ffe270' : '#9fe7ff', true);
+        }
+        beep(523.25, 0.08, 'square', 0.06);
+        setTimeout(() => beep(783.99, 0.08, 'square', 0.06), 60);
+        setTimeout(() => beep(1046.5, 0.22, 'square', 0.07), 120);
+      }
+
+      function evaluateResult(clearedStage) {
+        const secs = Math.floor(runTime);
+        if (clearedStage && secs <= 55 && player.hp >= 8) {
+          return { rank: 'S', title: '伝説の初日の出ランナー', comment: '2027年最強のひつじ神！神プレイ連発メェ！', col: '#ffe252' };
+        }
+        if (clearedStage && player.hp >= 5) {
+          return { rank: 'A', title: 'もこもこバスター覇者', comment: 'リスナー全員と鏡餅ボス撃破！最高の新年！', col: '#ffcf5c' };
+        }
+        if (clearedStage) {
+          return { rank: 'B', title: 'ギリギリ勝利ひつじ', comment: '熱い逆転勝利！次はノーダメSランクだ！', col: '#9fe7ff' };
+        }
+        if (bossActive && boss.hp <= boss.maxHp * 0.5) {
+          return { rank: 'B', title: '怒り鏡餅まで追い詰めた勇者', comment: 'あと少しで撃破だった！もう1回いくメェ！', col: '#ff9eb0' };
+        }
+        if (bossActive) {
+          return { rank: 'C', title: '鏡餅に挑みし羊', comment: 'ボス戦アツかった！応援弾幕でリベンジだ！', col: '#ff9eb0' };
+        }
+        return { rank: 'C', title: 'こたつで修行中ひつじ', comment: 'お年玉とみかんを拾って再挑戦メェ〜！', col: '#9fe7ff' };
+      }
+
+      function finishGame(win) {
+        phase = win ? 'clear' : 'gameover';
+        if (win) {
+          score += 2000 + player.hp * 150;
+          viewers += 500;
+          spawnParticles(boss.x + 20, boss.y + 24, '#ffe270', 24);
+          spawnParticles(boss.x + 20, boss.y + 24, '#ff70a6', 16);
+          pushStreamComment('クリアきたああああ！', '#ffe270', true);
+          pushStreamComment('8888888888', '#ffffff', true);
+          beep(523.25, 0.1, 'square', 0.06);
+          setTimeout(() => beep(659.25, 0.1, 'square', 0.06), 90);
+          setTimeout(() => beep(783.99, 0.1, 'square', 0.06), 180);
+          setTimeout(() => beep(1046.5, 0.35, 'square', 0.07), 270);
+        } else {
+          pushStreamComment('ドンマイ！！', '#9fe7ff', true);
+          pushStreamComment('もう1回みよう', '#ffb3c6');
+          beep(293.66, 0.18, 'sawtooth', 0.06, -90);
+          setTimeout(() => beep(220.00, 0.3, 'sawtooth', 0.06, -110), 170);
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          try { localStorage.setItem('sheep_rock_best', String(bestScore)); } catch {}
+        }
+        lastResult = evaluateResult(win);
+        if (window.SheepSave) {
+          const saved = window.SheepSave.recordAction({ score, rank: lastResult.rank, timeSec: runTime, viewers, cleared: win });
+          bestScore = saved.bestScore || bestScore;
+        }
+        updateSharePanel();
+      }
+
+      function getShareText() {
+        if (!lastResult) return '';
+        const status = phase === 'clear' ? 'ステージクリア！' : '配信チャレンジ終了';
+        return `【SHEEP ROCK! 2027】${status}\nRANK ${lastResult.rank}：${lastResult.title}\nSCORE：${score}（BEST ${bestScore}）\n同接${viewers}人 / TIME：${runTime.toFixed(1)}秒\n「${lastResult.comment}」\n#SHEEPROCK #未年 #VTuber #ロックマン風`;
+      }
+
+      function updateSharePanel() {
+        const panel = document.getElementById('share-panel');
+        if ((phase === 'clear' || phase === 'gameover') && lastResult) {
+          panel.classList.remove('hidden');
+          document.getElementById('share-title').textContent =
+            `${phase === 'clear' ? 'CLEAR!' : 'GAME OVER'} ｜ RANK ${lastResult.rank}：${lastResult.title}（${score}点 / BEST ${bestScore}）`;
+          document.getElementById('share-sub').textContent = `「${lastResult.comment}」`;
+        } else {
+          panel.classList.add('hidden');
+        }
+      }
+
+      function rectsOverlap(a, b) {
+        return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+      }
+
+      function hurtPlayer(dmg, fromX) {
+        if (player.invuln > 0 || phase !== 'play' || bossDyingTimer > 0) return;
+        player.hp = Math.max(0, player.hp - dmg);
+        player.invuln = 1.05;
+        player.hurtTimer = 0.25;
+        player.vy = -125;
+        player.vx = player.x + player.w / 2 < fromX ? -90 : 90;
+        combo = 0;
+        comboTimer = 0;
+        shake = 4;
+        spawnParticles(player.x + 9, player.y + 12, '#ff6e8a', 6);
+        beep(180, 0.14, 'sawtooth', 0.06, -90);
+        if (player.hp <= 0) {
+          finishGame(false);
+        }
+      }
+
+      function update(dt) {
+        time += dt;
+
+        // Scrolling stream comments always drift
+        for (const c of streamComments) c.x -= c.spd * dt;
+        streamComments = streamComments.filter(c => c.x > -140);
+
+        // Particles
+        for (const p of particles) {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 180 * dt;
+          p.life -= dt;
+        }
+        particles = particles.filter(p => p.life > 0);
+        if (shake > 0) shake = Math.max(0, shake - dt * 16);
+
+        if (phase !== 'play') return;
+        if (hitStop > 0) {
+          hitStop -= dt;
+          return;
+        }
+        // Dramatic boss death fireworks before clear card!
+        if (bossDyingTimer > 0) {
+          bossDyingTimer -= dt;
+          if (Math.random() < 0.45) {
+            spawnParticles(
+              boss.x + Math.random() * boss.w,
+              boss.y + Math.random() * boss.h,
+              Math.random() < 0.5 ? '#ffe270' : '#ff70a6',
+              5
+            );
+            beep(180 + Math.random() * 140, 0.06, 'square', 0.04, -60);
+            shake = 4;
+          }
+          if (bossDyingTimer <= 0) {
+            finishGame(true);
+          }
+          return;
+        }
+        if (bossActive && bossBarFill < 1) {
+          const prevStep = Math.floor(bossBarFill * 12);
+          bossBarFill = Math.min(1, bossBarFill + dt * 1.45);
+          if (Math.floor(bossBarFill * 12) > prevStep) beep(520 + bossBarFill * 280, 0.03, 'square', 0.03);
+        }
+        if (comboTimer > 0) {
+          comboTimer -= dt;
+          if (comboTimer <= 0) combo = 0;
+        }
+        runTime += dt;
+
+        // BGM
+        if (soundOn) {
+          const stepDur = bossActive ? 0.125 : 0.16;
+          bgmTimer += dt;
+          if (bgmTimer >= stepDur) {
+            bgmTimer -= stepDur;
+            const seq = bossActive ? BGM_BOSS : BGM_STAGE;
+            const n = seq[bgmStep % seq.length];
+            const b = BASS[bgmStep % BASS.length];
+            if (n) beep(n, stepDur * 0.72, 'square', 0.014);
+            if (b) beep(b, stepDur * 0.85, 'triangle', 0.018);
+            bgmStep++;
+          }
+        }
+
+        // Ambient comments + listener support drops
+        commentTimer -= dt;
+        if (commentTimer <= 0) {
+          commentTimer = bossActive ? 1.8 + Math.random() * 1.4 : 2.3 + Math.random() * 2.0;
+          const pool = bossActive
+            ? ['ボスでかいw', '鏡餅つよそう', 'SP撃ってー！', 'がんばれ！', '初日の出パワー']
+            : ['もこもこかわいい', '2027あけおめ', 'ジャンプうまい', 'お年玉いくぞ〜', 'ロックマン感ある！'];
+          pushStreamComment(pool[Math.floor(Math.random() * pool.length)], '#f5e8ff');
+        }
+
+        dropTimer -= dt;
+        if (dropTimer <= 0) {
+          dropTimer = bossActive ? 7.0 : 6.2;
+          const needHeal = player.hp <= player.maxHp - 4;
+          const roll = Math.random();
+          const kind = needHeal && roll < 0.55 ? 'mikan' : (roll < 0.8 ? 'otoshidama' : 'super');
+          const ix = Math.min(STAGE_W - 40, Math.max(camX + 40, player.x + (Math.random() - 0.5) * 100));
+          items.push({ kind, x: ix, y: 18, vy: 58, w: 12, h: 12, t: 0 });
+          const msg = kind === 'mikan' ? 'みかん回復どうぞ！' : (kind === 'super' ? 'スパチャ投下！3WAY!' : 'お年玉ドロップ！');
+          const col = kind === 'mikan' ? '#ffa640' : (kind === 'super' ? '#ff70a6' : '#ffe270');
+          pushStreamComment(msg, col, true);
+        }
+
+        // Player timers
+        if (player.invuln > 0) player.invuln -= dt;
+        if (player.hurtTimer > 0) player.hurtTimer -= dt;
+        if (player.shotPose > 0) player.shotPose -= dt;
+        if (player.shotCd > 0) player.shotCd -= dt;
+        if (superTimer > 0) superTimer -= dt;
+
+        // Horizontal movement
+        if (player.hurtTimer <= 0) {
+          const moveSpd = 104;
+          if (keys.left && !keys.right) { player.vx = -moveSpd; player.dir = -1; }
+          else if (keys.right && !keys.left) { player.vx = moveSpd; player.dir = 1; }
+          else { player.vx = 0; }
+        }
+
+        // Variable jump with coyote time & jump buffer
+        if (player.grounded) coyoteTimer = 0.09;
+        else coyoteTimer = Math.max(0, coyoteTimer - dt);
+
+        if (jumpJustPressed) {
+          jumpBufferTimer = 0.11;
+          jumpJustPressed = false;
+        } else {
+          jumpBufferTimer = Math.max(0, jumpBufferTimer - dt);
+        }
+
+        if (jumpBufferTimer > 0 && coyoteTimer > 0 && player.hurtTimer <= 0) {
+          player.vy = -245;
+          player.grounded = false;
+          coyoteTimer = 0;
+          jumpBufferTimer = 0;
+          beep(320, 0.08, 'triangle', 0.05, 190);
+        }
+        if (!keys.jump && player.vy < -95) {
+          player.vy = -95; // crisp Mega Man cut jump
+        }
+
+        // Charge shot logic
+        if (keys.shot) {
+          if (!shotWasDown && player.shotCd <= 0) {
+            fireShot(false);
+            player.shotCd = superTimer > 0 ? 0.14 : 0.19;
+          }
+          chargeTime += dt;
+        } else {
+          if (shotWasDown && chargeTime >= 0.65) {
+            fireShot(true);
+          }
+          chargeTime = 0;
+        }
+        shotWasDown = keys.shot;
+
+        // Gravity & platform collisions
+        player.vy = Math.min(340, player.vy + 640 * dt);
+        player.x += player.vx * dt;
+        const minX = bossActive ? BOSS_ROOM_X : camX;
+        const maxX = STAGE_W - player.w - 4;
+        if (player.x < minX) player.x = minX;
+        if (player.x > maxX) player.x = maxX;
+
+        const prevBottom = player.y + player.h;
+        player.y += player.vy * dt;
+        player.grounded = false;
+        for (const p of platforms) {
+          if (player.x + player.w > p.x + 2 && player.x < p.x + p.w - 2) {
+            if (player.vy >= 0 && prevBottom <= p.y + 6 && player.y + player.h >= p.y) {
+              player.y = p.y - player.h;
+              player.vy = 0;
+              player.grounded = true;
+            }
+          }
+        }
+
+        // Pit rescue (friendly!)
+        if (player.y > H + 12) {
+          hurtPlayer(2, player.x + 10);
+          player.x = Math.max(minX + 16, player.x - 42);
+          player.y = 90;
+          player.vy = 0;
+          pushStreamComment('おっとっと！復帰〜', '#9fe7ff');
+        }
+
+        // Camera follow / Boss room trigger
+        if (!bossActive) {
+          const targetCam = Math.min(STAGE_W - W, Math.max(0, player.x - 108));
+          camX += (targetCam - camX) * Math.min(1, dt * 7);
+          if (player.x >= BOSS_ROOM_X + 16) {
+            bossActive = true;
+            camX = BOSS_ROOM_X;
+            pushStreamComment('ボス：カガミモチMk-II登場！', '#ffe270', true);
+            beep(220, 0.14, 'sawtooth', 0.05, 110);
+          }
+        } else {
+          camX = BOSS_ROOM_X;
+          bossShutter = Math.min(1, bossShutter + dt * 3);
+        }
+
+        // Player bullets
+        for (const b of bullets) {
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+        }
+        bullets = bullets.filter(b => b.x > camX - 24 && b.x < camX + W + 24 && b.y > -20 && b.y < H + 20);
+
+        // Enemies update & hits
+        for (const e of enemies) {
+          if (e.hp <= 0) continue;
+          if (Math.abs(e.x - (camX + W / 2)) > 240) continue;
+          e.t += dt;
+          if (e.hit > 0) e.hit -= dt;
+
+          if (e.type === 'daruma') {
+            e.x += e.vx * dt;
+            if (e.x < 10 || e.x > BOSS_ROOM_X - 40) e.vx *= -1;
+            e.y = e.baseY - Math.abs(Math.sin(e.t * 4.5)) * 18;
+            e.cd -= dt;
+            if (e.cd <= 0) {
+              e.cd = 2.4;
+              const dir = player.x < e.x ? -1 : 1;
+              eBullets.push({ x: e.x + 6, y: e.y + 8, vx: dir * 105, vy: 0, w: 6, h: 6, col: '#ff5e78' });
+            }
+          } else if (e.type === 'lantern') {
+            e.x += e.vx * dt;
+            e.y = e.baseY + Math.sin(e.t * 3) * 14;
+            e.cd -= dt;
+            if (e.cd <= 0) {
+              e.cd = 2.5;
+              eBullets.push({ x: e.x + 5, y: e.y + 12, vx: 0, vy: 95, w: 6, h: 6, col: '#ffe270' });
+            }
+          } else if (e.type === 'cannon') {
+            e.cd -= dt;
+            if (e.cd <= 0) {
+              e.cd = 1.9;
+              const dir = player.x < e.x ? -1 : 1;
+              eBullets.push({ x: e.x + 6, y: e.y + 6, vx: dir * 115, vy: -45, w: 7, h: 7, col: '#fffdf0', grav: true });
+            }
+          }
+
+          const er = { x: e.x, y: e.y, w: 18, h: 20 };
+          if (rectsOverlap(player, er)) hurtPlayer(2, e.x + 9);
+
+          for (let i = bullets.length - 1; i >= 0; i--) {
+            const b = bullets[i];
+            if (b.hitIds && b.hitIds.has(e.id)) continue;
+            if (rectsOverlap(b, er)) {
+              e.hp -= b.dmg;
+              e.hit = 0.1;
+              if (b.hitIds) b.hitIds.add(e.id);
+              spawnParticles(b.x, b.y, '#ffe270', 4);
+              beep(260, 0.04, 'triangle', 0.04, 60);
+              if (!b.pierce) bullets.splice(i, 1);
+              if (e.hp <= 0) {
+                combo++;
+                comboTimer = 4.2;
+                const mult = Math.min(4, 1 + Math.floor(combo / 2) * 0.5);
+                score += Math.round(200 * mult);
+                viewers += 25 + combo * 5;
+                hype = Math.min(100, hype + 14);
+                hitStop = 0.028;
+                spawnParticles(e.x + 9, e.y + 10, '#ff8aa3', 10);
+                beep(190, 0.1, 'square', 0.05, -100);
+                if (combo >= 3) pushStreamComment(`${combo}コンボ！`, '#ffe270');
+              }
+            }
+          }
+        }
+        enemies = enemies.filter(e => e.hp > 0);
+
+        // 2-Phase Boss AI (angry Phase 2 at <= 50% HP!)
+        if (bossActive && boss.hp > 0) {
+          if (boss.hit > 0) boss.hit -= dt;
+          if (bossPhase === 1 && boss.hp <= boss.maxHp * 0.5) {
+            bossPhase = 2;
+            shake = 6;
+            hitStop = 0.06;
+            boss.timer = 0.5;
+            spawnParticles(boss.x + 20, boss.y + 24, '#ff4f7d', 16);
+            pushStreamComment('ボス発狂きたあああ！', '#ff5e78', true);
+            pushStreamComment('あと半分！がんばれ！', '#ffe270', true);
+            beep(330, 0.12, 'sawtooth', 0.06, -120);
+            setTimeout(() => beep(220, 0.18, 'sawtooth', 0.06, -60), 110);
+          }
+
+          boss.timer -= dt;
+          boss.dir = player.x < boss.x + 12 ? -1 : 1;
+
+          if (boss.state === 'idle' && boss.timer <= 0) {
+            if (Math.random() < (bossPhase === 2 ? 0.52 : 0.55)) {
+              boss.state = 'jump';
+              boss.vy = bossPhase === 2 ? -275 : -255;
+              boss.vx = boss.dir * (bossPhase === 2 ? 105 : 86);
+              boss.grounded = false;
+              beep(180, 0.12, 'triangle', 0.05, -50);
+            } else {
+              boss.state = 'shoot';
+              boss.timer = bossPhase === 2 ? 0.65 : 0.85;
+              const spread = bossPhase === 2 ? [-68, -34, 0, 34, 68] : [-38, 0, 38];
+              const bSpd = bossPhase === 2 ? 140 : 122;
+              spread.forEach(vy => {
+                eBullets.push({
+                  x: boss.x + (boss.dir === -1 ? -4 : boss.w),
+                  y: boss.y + 18,
+                  vx: boss.dir * bSpd,
+                  vy,
+                  w: 8, h: 8, col: bossPhase === 2 ? '#ff6e40' : '#ffa640',
+                });
+              });
+              beep(280, 0.09, 'square', 0.045, -70);
+            }
+          } else if (boss.state === 'shoot' && boss.timer <= 0) {
+            boss.state = 'idle';
+            boss.timer = bossPhase === 2 ? 0.62 : 0.88;
+          }
+
+          if (boss.state === 'jump') {
+            boss.vy += 580 * dt;
+            boss.x += boss.vx * dt;
+            boss.y += boss.vy * dt;
+            if (boss.x < BOSS_ROOM_X + 20) { boss.x = BOSS_ROOM_X + 20; boss.vx = Math.abs(boss.vx); }
+            if (boss.x > STAGE_W - boss.w - 16) { boss.x = STAGE_W - boss.w - 16; boss.vx = -Math.abs(boss.vx); }
+            if (boss.y >= 140) {
+              boss.y = 140;
+              boss.vy = 0;
+              boss.vx = 0;
+              boss.state = 'idle';
+              boss.timer = bossPhase === 2 ? 0.55 : 0.75;
+              shake = 4;
+              const waveSpd = bossPhase === 2 ? 140 : 110;
+              eBullets.push({ x: boss.x, y: 176, vx: -waveSpd, vy: 0, w: 9, h: 10, col: '#fffdf0' });
+              eBullets.push({ x: boss.x + boss.w, y: 176, vx: waveSpd, vy: 0, w: 9, h: 10, col: '#fffdf0' });
+              beep(110, 0.14, 'sawtooth', 0.06, -40);
+            }
+          }
+
+          if (rectsOverlap(player, boss)) hurtPlayer(2, boss.x + boss.w / 2);
+          for (let i = bullets.length - 1; i >= 0; i--) {
+            const b = bullets[i];
+            if (b.hitBoss) continue;
+            if (rectsOverlap(b, boss)) {
+              boss.hp = Math.max(0, boss.hp - b.dmg);
+              boss.hit = 0.12;
+              b.hitBoss = true;
+              hype = Math.min(100, hype + (b.big ? 8 : 3.5));
+              score += b.big ? 120 : 50;
+              spawnParticles(b.x, b.y, '#ffe270', b.big ? 7 : 4);
+              beep(b.big ? 400 : 320, 0.05, 'triangle', 0.045, 60);
+              if (b.big) {
+                shake = Math.max(shake, 3);
+                hitStop = 0.025;
+              }
+              if (!b.pierce) bullets.splice(i, 1);
+              if (boss.hp <= 0) {
+                bossDyingTimer = 1.1;
+                eBullets = [];
+                bullets = [];
+                pushStreamComment('ボス撃破ああああ！', '#ffe270', true);
+                return;
+              }
+            }
+          }
+        }
+
+        // Enemy bullets
+        for (const eb of eBullets) {
+          eb.x += eb.vx * dt;
+          if (eb.grav) eb.vy += 220 * dt;
+          eb.y += eb.vy * dt;
+          if (rectsOverlap(player, eb)) {
+            hurtPlayer(1, eb.x);
+            eb.dead = true;
+          }
+        }
+        eBullets = eBullets.filter(eb => !eb.dead && eb.x > camX - 20 && eb.x < camX + W + 20 && eb.y < H + 20);
+
+        // Support Items
+        for (const it of items) {
+          it.t += dt;
+          it.y = Math.min(176, it.y + it.vy * dt);
+          if (rectsOverlap(player, it)) {
+            it.dead = true;
+            if (it.kind === 'mikan') {
+              player.hp = Math.min(player.maxHp, player.hp + 4);
+              score += 150;
+              pushStreamComment('HPかいふく！', '#a8ffbf');
+              beep(587.33, 0.08, 'triangle', 0.05);
+              setTimeout(() => beep(880, 0.12, 'triangle', 0.05), 70);
+            } else if (it.kind === 'super') {
+              superTimer = 8;
+              score += 300;
+              viewers += 60;
+              pushStreamComment('3WAYスパチャタイム！', '#ff70a6', true);
+              beep(659.25, 0.08, 'square', 0.05);
+              setTimeout(() => beep(1046.5, 0.16, 'square', 0.05), 80);
+            } else {
+              score += 350;
+              viewers += 40;
+              hype = Math.min(100, hype + 30);
+              pushStreamComment('お年玉ゲット！', '#ffe270');
+              beep(783.99, 0.1, 'square', 0.05, 180);
+            }
+            spawnParticles(it.x + 6, it.y + 6, '#ffe270', 7);
+          }
+        }
+        items = items.filter(it => !it.dead && it.t < 10);
+      }
+
+      // Draw pixel-art sheep hero
+      function drawPlayer(sx, sy) {
+        if (player.invuln > 0 && Math.floor(time * 20) % 2 === 0) return;
+        const x = Math.round(sx);
+        const y = Math.round(sy);
+        const f = player.dir;
+        const charging = chargeTime >= 0.3;
+
+        if (charging && Math.floor(time * 16) % 2 === 0) {
+          ctx.fillStyle = chargeTime >= 0.65 ? '#ffe252' : '#9fe7ff';
+          ctx.fillRect(x - 2, y - 2, 22, 28);
+        }
+
+        const OUT = '#5e4028';
+        const WOOL = '#fffdf0';
+        const HORN = '#f5d34c';
+        const HAIR = '#0f4c99';
+        const SKIN = '#fdf0df';
+        const EAR = '#ff9fb6';
+
+        // Ears
+        ctx.fillStyle = OUT;
+        ctx.fillRect(x + 4, y - 4, 4, 5);
+        ctx.fillRect(x + 11, y - 4, 4, 5);
+        ctx.fillStyle = WOOL;
+        ctx.fillRect(x + 5, y - 3, 2, 3);
+        ctx.fillRect(x + 12, y - 3, 2, 3);
+        ctx.fillStyle = EAR;
+        ctx.fillRect(x + 5, y - 2, 1, 2);
+        ctx.fillRect(x + 13, y - 2, 1, 2);
+
+        // Fluffy body
+        ctx.fillStyle = OUT;
+        ctx.fillRect(x + 1, y + 1, 16, 19);
+        ctx.fillStyle = WOOL;
+        ctx.fillRect(x + 2, y + 2, 14, 17);
+        ctx.fillRect(x + 1, y + 5, 16, 11);
+
+        // Horns
+        ctx.fillStyle = OUT;
+        ctx.fillRect(x, y + 2, 4, 4);
+        ctx.fillRect(x + 14, y + 2, 4, 4);
+        ctx.fillStyle = HORN;
+        ctx.fillRect(x + 1, y + 3, 2, 2);
+        ctx.fillRect(x + 15, y + 3, 2, 2);
+
+        // Face & blue hair facing direction
+        const fx = f === 1 ? x + 5 : x + 3;
+        ctx.fillStyle = SKIN;
+        ctx.fillRect(fx, y + 5, 10, 7);
+        ctx.fillStyle = HAIR;
+        ctx.fillRect(fx - 1, y + 3, 12, 3);
+        ctx.fillRect(f === 1 ? fx - 1 : fx + 9, y + 5, 2, 7); // sidelock
+        // Signature dark eyes
+        ctx.fillStyle = '#0e0e14';
+        ctx.fillRect(fx + (f === 1 ? 3 : 1), y + 7, 2, 3);
+        ctx.fillRect(fx + (f === 1 ? 7 : 5), y + 7, 2, 3);
+
+        // Feet (animated run cycle)
+        const stride = player.grounded && Math.abs(player.vx) > 5
+          ? (Math.floor(time * 12) % 2 === 0 ? 2 : -2)
+          : 0;
+        ctx.fillStyle = OUT;
+        ctx.fillRect(x + 3 + stride, y + 20, 4, 4);
+        ctx.fillRect(x + 11 - stride, y + 20, 4, 4);
+        ctx.fillStyle = SKIN;
+        ctx.fillRect(x + 4 + stride, y + 20, 2, 3);
+        ctx.fillRect(x + 12 - stride, y + 20, 2, 3);
+
+        // Buster cannon arm when shooting
+        if (player.shotPose > 0 || superTimer > 0) {
+          ctx.fillStyle = '#ffe252';
+          ctx.fillRect(f === 1 ? x + 15 : x - 3, y + 10, 6, 4);
+        }
+      }
+
+      function drawBoss(sx, sy) {
+        if (boss.hp <= 0) return;
+        const x = Math.round(sx);
+        const y = Math.round(sy);
+        const flash = boss.hit > 0 && Math.floor(time * 30) % 2 === 0;
+
+        // Sanpo wooden stand
+        ctx.fillStyle = flash ? '#ffffff' : '#8f2929';
+        ctx.fillRect(x + 4, y + 36, 32, 12);
+        ctx.fillStyle = flash ? '#ffffff' : '#d9b452';
+        ctx.fillRect(x + 2, y + 34, 36, 4);
+
+        // Lower mochi
+        ctx.fillStyle = '#5e4028';
+        ctx.fillRect(x + 1, y + 18, 38, 17);
+        ctx.fillStyle = flash ? '#ffe270' : '#fffdf0';
+        ctx.fillRect(x + 3, y + 20, 34, 13);
+
+        // Upper mochi
+        ctx.fillStyle = '#5e4028';
+        ctx.fillRect(x + 7, y + 7, 26, 13);
+        ctx.fillStyle = flash ? '#ffe270' : '#fffdf0';
+        ctx.fillRect(x + 9, y + 9, 22, 9);
+
+        // Angry boss eyes
+        ctx.fillStyle = '#140c1a';
+        ctx.fillRect(x + 12, y + 23, 5, 4);
+        ctx.fillRect(x + 23, y + 23, 5, 4);
+        ctx.fillStyle = '#ff3355';
+        ctx.fillRect(x + 13, y + 24, 3, 2);
+        ctx.fillRect(x + 24, y + 24, 3, 2);
+
+        // Mikan on top
+        ctx.fillStyle = '#8f4700';
+        ctx.fillRect(x + 15, y, 10, 8);
+        ctx.fillStyle = flash ? '#ffffff' : '#ffa629';
+        ctx.fillRect(x + 16, y + 1, 8, 6);
+        ctx.fillStyle = '#3ccf6e';
+        ctx.fillRect(x + 19, y - 2, 4, 3);
+      }
+
+      function render() {
+        ctx.save();
+        if (shake > 0) {
+          ctx.translate(
+            Math.round((Math.random() - 0.5) * shake),
+            Math.round((Math.random() - 0.5) * shake)
+          );
+        }
+
+        // First-sunrise gradient sky
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#1e1640');
+        sky.addColorStop(0.55, '#7a2c47');
+        sky.addColorStop(1, '#f29f58');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+
+        // Rising Sun (Hatsuhinode)
+        ctx.fillStyle = '#ffe270';
+        ctx.beginPath();
+        ctx.arc(235 - camX * 0.05, 118, 28, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Distant Mt. Fuji silhouette (parallax)
+        const fx = Math.round(140 - camX * 0.14);
+        ctx.fillStyle = '#2d3b75';
+        ctx.beginPath();
+        ctx.moveTo(fx - 70, 188);
+        ctx.lineTo(fx - 12, 102);
+        ctx.lineTo(fx + 12, 102);
+        ctx.lineTo(fx + 70, 188);
+        ctx.closePath();
+        ctx.fill();
+        // Snow cap
+        ctx.fillStyle = '#fff9f0';
+        ctx.beginPath();
+        ctx.moveTo(fx - 26, 124);
+        ctx.lineTo(fx - 12, 102);
+        ctx.lineTo(fx + 12, 102);
+        ctx.lineTo(fx + 26, 124);
+        ctx.lineTo(fx + 12, 118);
+        ctx.lineTo(fx, 125);
+        ctx.lineTo(fx - 12, 118);
+        ctx.closePath();
+        ctx.fill();
+
+        // Background Torii gates
+        for (const tx of toriis) {
+          const sx = Math.round(tx - camX);
+          if (sx < -60 || sx > W + 40) continue;
+          ctx.fillStyle = '#b82538';
+          ctx.fillRect(sx, 120, 8, 68);
+          ctx.fillRect(sx + 38, 120, 8, 68);
+          ctx.fillRect(sx - 8, 116, 62, 6);
+          ctx.fillRect(sx - 3, 132, 52, 5);
+          ctx.fillStyle = '#1f1629';
+          ctx.fillRect(sx - 10, 114, 66, 3);
+        }
+
+        // Boss room shutter
+        if (bossActive) {
+          ctx.fillStyle = '#5e1a29';
+          ctx.fillRect(0, 0, 10, Math.round(H * bossShutter));
+          ctx.fillStyle = '#f2d16b';
+          ctx.fillRect(8, 0, 2, Math.round(H * bossShutter));
+        }
+
+        // Platforms (snow-dusted shrine roofs & stone ground)
+        for (const p of platforms) {
+          const sx = Math.round(p.x - camX);
+          if (sx + p.w < -10 || sx > W + 10) continue;
+          ctx.fillStyle = '#3b2433';
+          ctx.fillRect(sx, p.y, p.w, p.h);
+          ctx.fillStyle = '#b82538';
+          ctx.fillRect(sx, p.y + 4, p.w, 4);
+          ctx.fillStyle = '#fffdf5'; // snow top
+          ctx.fillRect(sx, p.y, p.w, 4);
+        }
+
+        // Items
+        for (const it of items) {
+          const sx = Math.round(it.x - camX);
+          const bob = Math.round(Math.sin(time * 8 + it.t) * 2);
+          if (it.kind === 'mikan') {
+            ctx.fillStyle = '#ffa629';
+            ctx.fillRect(sx + 1, it.y + bob + 2, 10, 9);
+            ctx.fillStyle = '#3ccf6e';
+            ctx.fillRect(sx + 5, it.y + bob, 4, 3);
+          } else if (it.kind === 'super') {
+            ctx.fillStyle = '#ff5e8c';
+            ctx.fillRect(sx, it.y + bob + 1, 12, 10);
+            ctx.fillStyle = '#ffe270';
+            ctx.fillRect(sx + 4, it.y + bob + 4, 4, 4);
+          } else {
+            ctx.fillStyle = '#f7e6c4';
+            ctx.fillRect(sx + 1, it.y + bob, 10, 12);
+            ctx.fillStyle = '#e03e52';
+            ctx.fillRect(sx + 1, it.y + bob + 5, 10, 2);
+          }
+        }
+
+        // Enemies
+        for (const e of enemies) {
+          const sx = Math.round(e.x - camX);
+          const sy = Math.round(e.y);
+          const fl = e.hit > 0 && Math.floor(time * 30) % 2 === 0;
+          if (e.type === 'daruma') {
+            ctx.fillStyle = fl ? '#ffffff' : '#d92638';
+            ctx.fillRect(sx + 1, sy + 2, 16, 17);
+            ctx.fillStyle = '#fdf0df';
+            ctx.fillRect(sx + 4, sy + 6, 10, 6);
+            ctx.fillStyle = '#140c1a';
+            ctx.fillRect(sx + 5, sy + 8, 2, 2);
+            ctx.fillRect(sx + 11, sy + 8, 2, 2);
+          } else if (e.type === 'lantern') {
+            ctx.fillStyle = fl ? '#ffffff' : '#ffe270';
+            ctx.fillRect(sx + 3, sy + 2, 12, 14);
+            ctx.fillStyle = '#b82538';
+            ctx.fillRect(sx + 2, sy, 14, 3);
+            ctx.fillRect(sx + 2, sy + 15, 14, 3);
+          } else {
+            ctx.fillStyle = fl ? '#ffffff' : '#4a4159';
+            ctx.fillRect(sx, sy + 4, 18, 14);
+            ctx.fillStyle = '#f2d16b';
+            ctx.fillRect(sx + 2, sy + 2, 14, 3);
+          }
+        }
+
+        // Boss
+        if (bossActive && (boss.hp > 0 || bossDyingTimer > 0)) {
+          if (bossPhase === 2 && Math.floor(time * 14) % 2 === 0) {
+            ctx.fillStyle = 'rgba(255, 80, 100, 0.28)';
+            ctx.fillRect(Math.round(boss.x - camX) - 3, Math.round(boss.y) - 3, boss.w + 6, boss.h + 6);
+          }
+          drawBoss(boss.x - camX, boss.y);
+        }
+
+        // Player
+        drawPlayer(player.x - camX, player.y);
+
+        // Bullets
+        for (const b of bullets) {
+          const sx = Math.round(b.x - camX);
+          ctx.fillStyle = b.col;
+          ctx.fillRect(sx, Math.round(b.y), b.w, b.h);
+          if (b.big) {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(sx + 2, Math.round(b.y) + 2, b.w - 4, b.h - 4);
+          }
+        }
+        for (const eb of eBullets) {
+          ctx.fillStyle = eb.col;
+          ctx.fillRect(Math.round(eb.x - camX), Math.round(eb.y), eb.w, eb.h);
+        }
+
+        // Particles
+        for (const p of particles) {
+          ctx.fillStyle = p.col;
+          ctx.fillRect(Math.round(p.x - camX), Math.round(p.y), 3, 3);
+        }
+
+        // Live scrolling viewer comments across sky!
+        for (const c of streamComments) {
+          ctx.font = c.big ? 'bold 9px monospace' : '8px monospace';
+          ctx.fillStyle = 'rgba(0,0,0,0.65)';
+          ctx.fillText(c.text, Math.round(c.x) + 1, Math.round(c.y) + 1);
+          ctx.fillStyle = c.col;
+          ctx.fillText(c.text, Math.round(c.x), Math.round(c.y));
+        }
+
+        // ---- Mega Man-style vertical HP bars ----
+        // Player HP bar (left)
+        ctx.fillStyle = '#120a1c';
+        ctx.fillRect(10, 26, 8, 52);
+        for (let i = 0; i < player.maxHp; i++) {
+          ctx.fillStyle = i < player.hp ? '#ffe252' : '#2e223d';
+          ctx.fillRect(11, 74 - i * 4, 6, 3);
+        }
+        ctx.font = 'bold 7px monospace';
+        ctx.fillStyle = '#fff6e0';
+        ctx.fillText('HP', 9, 23);
+
+        // Boss HP bar (RIGHT SIDE, always prominent in boss room!)
+        if (bossActive && (boss.hp > 0 || bossDyingTimer > 0)) {
+          const segs = 20;
+          const barX = W - 20;
+          const barTop = 26;
+          const barH = segs * 4 + 4;
+          ctx.fillStyle = '#120a1c';
+          ctx.fillRect(barX - 1, barTop - 1, 12, barH + 2);
+          ctx.strokeStyle = bossPhase === 2 && Math.floor(time * 10) % 2 === 0 ? '#ffe252' : '#f2d16b';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(barX - 0.5, barTop - 0.5, 11, barH + 1);
+          const ratio = Math.min(bossBarFill, boss.hp / boss.maxHp);
+          const filled = Math.ceil(ratio * segs);
+          for (let i = 0; i < segs; i++) {
+            const on = i < filled;
+            const col = bossPhase === 2
+              ? (Math.floor(time * 12) % 2 === 0 ? '#ff3355' : '#ffae33')
+              : '#ff5e78';
+            ctx.fillStyle = on ? col : '#2e223d';
+            ctx.fillRect(barX + 1, barTop + barH - 4 - i * 4, 8, 3);
+          }
+          ctx.textAlign = 'right';
+          ctx.font = 'bold 7px monospace';
+          ctx.fillStyle = bossPhase === 2 ? '#ffe252' : '#ff9eb0';
+          ctx.fillText(bossPhase === 2 ? 'BOSS怒' : 'BOSS', W - 7, 22);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(`${boss.hp}/${boss.maxHp}`, W - 7, barTop + barH + 10);
+          ctx.textAlign = 'left';
+        } else if (phase === 'play') {
+          // Subtle stage progress toward boss on right side
+          const prog = Math.min(1, Math.max(0, player.x / BOSS_ROOM_X));
+          ctx.fillStyle = '#120a1c';
+          ctx.fillRect(W - 14, 28, 6, 48);
+          ctx.fillStyle = '#ffe270';
+          const pyDot = 72 - Math.round(prog * 40);
+          ctx.fillRect(W - 13, pyDot, 4, 4);
+          ctx.textAlign = 'right';
+          ctx.font = 'bold 7px monospace';
+          ctx.fillStyle = '#f7d87c';
+          ctx.fillText('BOSS', W - 5, 24);
+          ctx.textAlign = 'left';
+        }
+
+        // Combo badge (left under HP bar)
+        if (combo >= 2 && phase === 'play') {
+          ctx.font = 'bold 8px monospace';
+          ctx.fillStyle = '#000000';
+          ctx.fillText(`${combo} COMBO!`, 11, 90);
+          ctx.fillStyle = '#ffe252';
+          ctx.fillText(`${combo} COMBO!`, 10, 89);
+        }
+
+        // Top Broadcast HUD bar
+        ctx.fillStyle = 'rgba(18, 10, 28, 0.78)';
+        ctx.fillRect(0, 0, W, 14);
+        ctx.fillStyle = Math.floor(time * 2) % 2 === 0 ? '#ff3366' : '#ffe270';
+        ctx.fillRect(6, 5, 4, 4);
+        ctx.font = 'bold 8px monospace';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(`LIVE  ${viewers}人`, 14, 10);
+        ctx.fillStyle = '#ffe270';
+        ctx.fillText(`SCORE ${String(score).padStart(5, '0')}`, 106, 10);
+
+        // HYPE Gauge (listener barrage)
+        ctx.fillStyle = hype >= 100 ? '#ffe270' : '#ff9eb0';
+        ctx.fillText(hype >= 100 ? 'SP[A]!' : 'HYPE', 228, 10);
+        ctx.fillStyle = '#332042';
+        ctx.fillRect(262, 4, 48, 6);
+        ctx.fillStyle = hype >= 100
+          ? (Math.floor(time * 12) % 2 ? '#ffe270' : '#ff5e8c')
+          : '#ff5e8c';
+        ctx.fillRect(263, 5, Math.round((hype / 100) * 46), 4);
+
+        // Title / Result overlay
+        if (phase === 'title') {
+          ctx.fillStyle = 'rgba(18, 8, 24, 0.8)';
+          ctx.fillRect(58, 58, 204, 102);
+          ctx.strokeStyle = '#ffe270';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(60, 60, 200, 98);
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 9px monospace';
+          ctx.fillStyle = '#ff9eb0';
+          ctx.fillText('2027 新春・未年アクション', 160, 80);
+          ctx.font = 'bold 13px monospace';
+          ctx.fillStyle = '#ffe270';
+          ctx.fillText('SHEEP ROCK!', 160, 102);
+          ctx.font = '8px monospace';
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText('リスナー支援で巨大鏡餅を倒せ！', 160, 122);
+          if (Math.floor(time * 2.5) % 2 === 0) {
+            ctx.fillStyle = '#9fe7ff';
+            ctx.fillText('PRESS ENTER OR START', 160, 142);
+          }
+          ctx.textAlign = 'left';
+        } else if ((phase === 'clear' || phase === 'gameover') && lastResult) {
+          ctx.fillStyle = 'rgba(18, 8, 24, 0.85)';
+          ctx.fillRect(52, 50, 216, 118);
+          ctx.strokeStyle = lastResult.col;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(54, 52, 212, 114);
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 13px monospace';
+          ctx.fillStyle = lastResult.col;
+          ctx.fillText(phase === 'clear' ? 'STAGE CLEAR!!' : 'GAME OVER', 160, 76);
+          ctx.font = 'bold 9px monospace';
+          ctx.fillStyle = '#ff9eb0';
+          ctx.fillText(lastResult.title, 160, 96);
+          ctx.font = '8px monospace';
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(`SCORE ${score} / 同接${viewers}人`, 160, 116);
+          ctx.fillText(`TIME ${runTime.toFixed(1)}s`, 160, 130);
+          if (Math.floor(time * 2.5) % 2 === 0) {
+            ctx.fillStyle = '#ffe270';
+            ctx.fillText('ENTERでリトライ', 160, 150);
+          }
+          ctx.textAlign = 'left';
+        }
+
+        ctx.restore();
+      }
+
+      // Keyboard events
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) e.preventDefault();
+        if (e.code === 'Enter' && (phase === 'title' || phase === 'clear' || phase === 'gameover')) {
+          initAudio();
+          startGame();
+          return;
+        }
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+        if (e.code === 'KeyZ' || e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') {
+          if (!keys.jump) jumpJustPressed = true;
+          keys.jump = true;
+        }
+        if (e.code === 'KeyX' || e.code === 'KeyJ') keys.shot = true;
+        if (e.code === 'KeyC' || e.code === 'KeyK' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+          triggerListenerBarrage();
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+        if (e.code === 'KeyZ' || e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') keys.jump = false;
+        if (e.code === 'KeyX' || e.code === 'KeyJ') keys.shot = false;
+      });
+
+      // ---- Multi-touch Famicom Controller Engine ----
+      const buzz = (ms = 8) => {
+        try { if (navigator.vibrate) navigator.vibrate(ms); } catch {}
+      };
+      const ensurePlayOnPad = () => {
+        if (phase !== 'play') {
+          initAudio();
+          startGame();
+          return false;
+        }
+        return true;
+      };
+
+      // Unified multi-touch controller (strict left/right midpoint split = ZERO crosstalk!)
+      const fcFaceEl = document.querySelector('#fc-pad .fc-face');
+      const dpadZone = document.getElementById('dpad-zone');
+      const dpadLeftEl = document.getElementById('dpad-left-el');
+      const dpadRightEl = document.getElementById('dpad-right-el');
+      const abZone = document.getElementById('ab-zone');
+      const btnFcY = document.getElementById('btn-fc-y');
+      const btnFcB = document.getElementById('btn-fc-b');
+      const btnFcA = document.getElementById('btn-fc-a');
+      let padLeft = false;
+      let padRight = false;
+      let padShot = false;
+      let padJump = false;
+      let padSp = false;
+
+      function setDpadState(left, right) {
+        if (left !== padLeft || right !== padRight) {
+          if (left || right) buzz(6);
+        }
+        padLeft = left;
+        padRight = right;
+        keys.left = left;
+        keys.right = right;
+        if (dpadLeftEl) dpadLeftEl.classList.toggle('active', left);
+        if (dpadRightEl) dpadRightEl.classList.toggle('active', right);
+      }
+
+      function setAbState(shot, jump, sp = false) {
+        if (shot && !padShot) buzz(6);
+        if (jump && !padJump) {
+          buzz(8);
+          jumpJustPressed = true;
+        }
+        if (sp && !padSp) {
+          buzz(12);
+          triggerListenerBarrage();
+        }
+        padShot = shot;
+        padJump = jump;
+        padSp = sp;
+        keys.shot = shot;
+        keys.jump = jump;
+        if (btnFcY) btnFcY.classList.toggle('is-pressed', shot);
+        if (btnFcB) btnFcB.classList.toggle('is-pressed', jump);
+        if (btnFcA) btnFcA.classList.toggle('is-pressed', sp);
+      }
+
+      function updatePadFromContacts(points) {
+        if (!fcFaceEl) return;
+        const fr = fcFaceEl.getBoundingClientRect();
+        const midX = fr.left + fr.width / 2;
+
+        // 1. D-pad strictly reads contacts on LEFT half of controller
+        let l = false, r = false;
+        if (dpadZone) {
+          const dr = dpadZone.getBoundingClientRect();
+          const cx = dr.left + dr.width / 2;
+          const dead = dr.width * 0.1;
+          for (const pt of points) {
+            if (pt.clientX >= midX) continue;
+            const dx = pt.clientX - cx;
+            if (dx < -dead) l = true;
+            else if (dx > dead) r = true;
+          }
+        }
+        setDpadState(l, r);
+
+        // 2. Y/B/A strictly reads contacts on RIGHT half of controller
+        let s = false, j = false, sp = false;
+        if (btnFcY && btnFcB) {
+          const ry = btnFcY.getBoundingClientRect();
+          const rb = btnFcB.getBoundingClientRect();
+          const ra = btnFcA ? btnFcA.getBoundingClientRect() : null;
+          const yx = ry.left + ry.width / 2, yy = ry.top + ry.height / 2;
+          const bx = rb.left + rb.width / 2, by = rb.top + rb.height / 2;
+          const ax = ra ? ra.left + ra.width / 2 : -999;
+          const ay = ra ? ra.top + ra.height / 2 : -999;
+          const hitYB = ry.width * 0.78; // generous Y+B overlap for effortless jump-shot
+          const hitA = ra ? ra.width * 0.68 : 0;
+          for (const pt of points) {
+            if (pt.clientX < midX) continue;
+            if (Math.hypot(pt.clientX - yx, pt.clientY - yy) <= hitYB) s = true;
+            if (Math.hypot(pt.clientX - bx, pt.clientY - by) <= hitYB) j = true;
+            if (ra && Math.hypot(pt.clientX - ax, pt.clientY - ay) <= hitA) sp = true;
+          }
+        }
+        setAbState(s, j, sp);
+      }
+
+      if (fcFaceEl) {
+        // Track touch events globally across the controller face using ALL active touches
+        const handleFaceTouch = (e) => {
+          e.preventDefault();
+          const list = [];
+          for (let i = 0; i < e.touches.length; i++) list.push(e.touches[i]);
+          if (list.length > 0 && phase === 'title') ensurePlayOnPad();
+          updatePadFromContacts(list);
+        };
+        fcFaceEl.addEventListener('touchstart', handleFaceTouch, { passive: false });
+        fcFaceEl.addEventListener('touchmove', handleFaceTouch, { passive: false });
+        fcFaceEl.addEventListener('touchend', handleFaceTouch, { passive: false });
+        fcFaceEl.addEventListener('touchcancel', handleFaceTouch, { passive: false });
+
+        // Track pointer events (mouse / WebView fallback) with full multi-pointer Map
+        const activePtrs = new Map();
+        const syncPtrs = () => {
+          const list = [...activePtrs.values()];
+          if (list.length > 0 && phase === 'title') ensurePlayOnPad();
+          updatePadFromContacts(list);
+        };
+        fcFaceEl.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'touch') return;
+          e.preventDefault();
+          activePtrs.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+          syncPtrs();
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!activePtrs.has(e.pointerId)) return;
+          activePtrs.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+          syncPtrs();
+        });
+        const endPtr = (e) => {
+          if (!activePtrs.has(e.pointerId)) return;
+          activePtrs.delete(e.pointerId);
+          syncPtrs();
+        };
+        window.addEventListener('pointerup', endPtr);
+        window.addEventListener('pointercancel', endPtr);
+      }
+
+      // SP & START pill buttons (instant touchstart)
+      const btnFcSp = document.getElementById('btn-fc-sp');
+      if (btnFcSp) {
+        const fireSp = (e) => {
+          e.preventDefault();
+          buzz(12);
+          triggerListenerBarrage();
+        };
+        btnFcSp.addEventListener('touchstart', fireSp, { passive: false });
+        btnFcSp.addEventListener('pointerdown', (e) => {
+          if (e.pointerType !== 'touch') fireSp(e);
+        });
+      }
+      const btnFcStart = document.getElementById('btn-fc-start');
+      if (btnFcStart) {
+        const fireStart = (e) => {
+          e.preventDefault();
+          buzz(10);
+          initAudio();
+          startGame();
+        };
+        btnFcStart.addEventListener('touchstart', fireStart, { passive: false });
+        btnFcStart.addEventListener('pointerdown', (e) => {
+          if (e.pointerType !== 'touch') fireStart(e);
+        });
+      }
+
+      // Tap canvas to start on title/clear/gameover
+      canvas.addEventListener('pointerdown', () => {
+        if (phase === 'title' || phase === 'clear' || phase === 'gameover') {
+          initAudio();
+          startGame();
+        }
+      });
+
+      // Top buttons
+      const btnPad = document.getElementById('btn-pad');
+      const fcPad = document.getElementById('fc-pad');
+      if (btnPad && fcPad) {
+        btnPad.addEventListener('click', () => {
+          fcPad.classList.toggle('md:hidden');
+          btnPad.textContent = fcPad.classList.contains('md:hidden') ? 'コントローラ' : 'パッド隠す';
+        });
+      }
+      document.getElementById('btn-restart').addEventListener('click', () => { initAudio(); startGame(); });
+      document.getElementById('btn-sound').addEventListener('click', (e) => {
+        soundOn = !soundOn;
+        if (soundOn) initAudio();
+        e.currentTarget.textContent = soundOn ? '♪ 音: ON' : '♪ 音: OFF';
+      });
+      document.getElementById('btn-crt').addEventListener('click', (e) => {
+        const crt = document.getElementById('crt');
+        crt.classList.toggle('hidden');
+        e.currentTarget.textContent = crt.classList.contains('hidden') ? 'CRT: OFF' : 'CRT: ON';
+      });
+
+      // Share buttons
+      document.getElementById('btn-share-x').addEventListener('click', () => {
+        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(getShareText())}`, '_blank', 'noopener');
+      });
+      document.getElementById('btn-copy').addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        try {
+          await navigator.clipboard.writeText(getShareText());
+          btn.textContent = 'コピーOK!';
+          setTimeout(() => (btn.textContent = '文をコピー'), 1500);
+        } catch {
+          btn.textContent = '手動コピーしてね';
+          setTimeout(() => (btn.textContent = '文をコピー'), 1500);
+        }
+      });
+      document.getElementById('btn-save-img').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = `sheep_rock_2027_${phase}.png`;
+        a.click();
+      });
+
+      // Main loop
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        update(dt);
+        const spReady = phase === 'play' && hype >= 100;
+        if (btnFcSp) btnFcSp.classList.toggle('sp-ready', spReady);
+        if (btnFcA) btnFcA.classList.toggle('sp-ready', spReady);
+        render();
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
