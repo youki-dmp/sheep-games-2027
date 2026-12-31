@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHEEP MOCHI! 2027 - 新春・爆速もちつき大会</title>
+  <meta name="description" content="2027年・未年のお正月SFC風もちつき連打ゲーム！スコアによって全10種類のお餅が完成。お餅図鑑コンプを目指そう！" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #1a0b16;
+      --foreground: #fff7e8;
+      --muted-foreground: #dec4d0;
+      --card: #271324;
+      --border: #d9b452;
+      --primary: #ffe270;
+      --primary-foreground: #2c1404;
+    }
+  </style>
+  <script src="./save.js"></script>
+  <script src="./mochi_data.js"></script>
+  <script src="./mochi_audio.js"></script>
+  <style>
+    .pixelated {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .crt-overlay {
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.18) 3px,
+        rgba(0, 0, 0, 0.18) 4px
+      );
+      pointer-events: none;
+    }
+    .game-shell {
+      background: linear-gradient(180deg, #3b121c 0%, #1f0a14 100%);
+      border: 3px solid #e6c15c;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 240, 180, 0.2);
+    }
+    /* Super Famicom-style dual-thumb drum-roll controller */
+    .fc-pad {
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      background: linear-gradient(180deg, #dedee6 0%, #c4c3cf 100%);
+      border: 3px solid #595866;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.75), 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    .fc-face {
+      background: #2c2b33;
+      border: 2px solid #757485;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+    .sfc-btn {
+      border-radius: 9999px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition: transform 30ms ease, filter 30ms ease;
+      border: 3px solid #1a1920;
+    }
+    .sfc-y {
+      background: radial-gradient(circle at 35% 30%, #4de08a 0%, #1c9c53 68%, #0f5c30 100%);
+      box-shadow: 0 5px 0 #0a3b1f, inset 0 2px 3px rgba(220, 255, 235, 0.45);
+      color: #f4fff8;
+    }
+    .sfc-b {
+      background: radial-gradient(circle at 35% 30%, #ffe65c 0%, #d4a611 68%, #8a6906 100%);
+      box-shadow: 0 5px 0 #574104, inset 0 2px 3px rgba(255, 252, 220, 0.6);
+      color: #2b1d02;
+    }
+    .sfc-a {
+      background: radial-gradient(circle at 35% 30%, #f0566b 0%, #b32237 68%, #6e101e 100%);
+      box-shadow: 0 4px 0 #420810, inset 0 2px 3px rgba(255, 220, 225, 0.4);
+      color: #fff2f4;
+      opacity: 0.72;
+    }
+    .sfc-a.kone-ready {
+      opacity: 1;
+      border-color: #fff0a6;
+      box-shadow: 0 0 14px #ffe252, 0 4px 0 #420810, inset 0 2px 4px rgba(255, 255, 255, 0.75);
+      transform: scale(1.06);
+    }
+    .sfc-btn.is-pressed {
+      transform: translateY(4px) scale(0.96);
+      filter: brightness(1.18);
+    }
+    .fc-pill-btn {
+      background: linear-gradient(180deg, #5c5b69 0%, #383742 100%);
+      border: 2px solid #16151c;
+      box-shadow: 0 3px 0 #16151c;
+      color: #f2f2f7;
+      touch-action: none;
+      transition: transform 35ms ease, box-shadow 35ms ease;
+    }
+    .fc-pill-btn:active, .fc-pill-btn.is-pressed {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #16151c;
+    }
+    .no-touch-callout {
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-3 sm:p-5 flex flex-col items-center">
+  <div class="w-full max-w-4xl space-y-3">
+    <!-- Top Header -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+      <div>
+        <div class="flex items-center gap-2">
+          <a href="./index.html" class="text-xs px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-90 no-underline">← 一覧</a>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">SHEEP MOCHI! 2027 〜新春・爆速もちつき大会〜</h1>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          25秒間ひたすら連打でお餅をつけ！ スコアで全10種類のお餅が完成するよ（交互連打でボーナスUP！）
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <button id="btn-pad" class="hidden md:inline-flex px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-90 font-medium">
+          コントローラ
+        </button>
+        <button id="btn-sound" class="px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-90 font-medium">
+          ♪ 音: ON
+        </button>
+        <button id="btn-crt" class="px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-90 font-medium">
+          CRT: ON
+        </button>
+        <button id="btn-restart" class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 font-semibold">
+          スタート / リセット
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Game Frame -->
+    <div class="game-shell rounded-lg p-2 sm:p-3 flex flex-col items-center gap-2">
+      <div class="no-touch-callout relative w-full max-w-[768px] aspect-[320/224] bg-[#1a0a14] rounded overflow-hidden border-2 border-[#f2d16b]">
+        <canvas id="game" width="320" height="224" class="w-full h-full block pixelated"></canvas>
+        <div id="crt" class="crt-overlay absolute inset-0"></div>
+      </div>
+
+      <!-- Result Share Panel -->
+      <div id="share-panel" class="hidden w-full max-w-[768px] rounded-md border border-[#e3c162] bg-[#2a0f1c] p-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#fff4e0]">
+        <div class="min-w-0">
+          <div class="font-bold text-[#ffe270]" id="share-title">完成したお餅：---</div>
+          <div class="text-[#f3d8d8] truncate" id="share-sub">コメント</div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+          <button id="btn-share-x" class="px-3 py-1.5 rounded bg-[#111111] border border-[#ffffff44] text-white font-semibold hover:opacity-90">
+            𝕏 で結果をポスト
+          </button>
+          <button id="btn-save-img" class="px-2.5 py-1.5 rounded bg-[#b8324a] border border-[#ff9eb0] text-white font-semibold hover:opacity-90">
+            画像保存
+          </button>
+          <button id="btn-copy" class="px-2.5 py-1.5 rounded bg-[#3b2242] border border-[#d9b452] text-[#ffeeb0] font-semibold hover:opacity-90">
+            文をコピー
+          </button>
+        </div>
+      </div>
+
+      <!-- Keyboard Hints (desktop) -->
+      <div class="hidden md:flex w-full max-w-[768px] items-center justify-center gap-3 pt-1 text-xs text-[#f5dce2]">
+        <span><kbd class="px-1.5 py-0.5 rounded bg-[#4a1828] border border-[#b57a62] font-mono">Z</kbd>/<kbd class="px-1.5 py-0.5 rounded bg-[#4a1828] border border-[#b57a62] font-mono">←</kbd> 左ぺったん</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-[#4a1828] border border-[#b57a62] font-mono">X</kbd>/<kbd class="px-1.5 py-0.5 rounded bg-[#4a1828] border border-[#b57a62] font-mono">→</kbd> 右ぺったん（交互連打で×1.35!）</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-[#6b2038] border border-[#f5d36c] font-mono">Space</kbd>/<kbd class="px-1.5 py-0.5 rounded bg-[#6b2038] border border-[#f5d36c] font-mono">C</kbd> こねチャンス！</span>
+      </div>
+
+      <!-- Super Famicom Dual-Thumb Drum-Roll Pad (zero overflow on 360px phones!) -->
+      <div id="fc-pad" class="fc-pad md:hidden w-full max-w-[460px] rounded-xl p-1.5 sm:p-2.5 mt-1 overflow-hidden">
+        <div class="fc-face rounded-lg px-3 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-2 overflow-hidden">
+          <!-- Left Thumb: Giant Y (Green) Left Pound -->
+          <div id="btn-fc-y" class="sfc-btn sfc-y shrink-0" style="width:82px; height:82px;">
+            <span class="text-xl leading-none">Y</span>
+            <span class="text-[10px] leading-tight mt-0.5">左ぺったん</span>
+          </div>
+
+          <!-- Center: A (Red) KONE CHANCE bonus button -->
+          <div id="btn-fc-a" class="sfc-btn sfc-a shrink-0" style="width:56px; height:56px;">
+            <span class="text-sm leading-none">A</span>
+            <span class="text-[9px] leading-tight">こね！</span>
+          </div>
+
+          <!-- Right Thumb: Giant B (Yellow) Right Pound -->
+          <div id="btn-fc-b" class="sfc-btn sfc-b shrink-0" style="width:82px; height:82px;">
+            <span class="text-xl leading-none">B</span>
+            <span class="text-[10px] leading-tight mt-0.5">右ぺったん</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 px-1.5 pt-2 text-[10px] font-bold tracking-wider text-[#43424f]">
+          <span class="truncate">SUPER HITSUJI PAD ・ Y↔B交互連打で超加速!</span>
+          <button id="btn-fc-start" type="button" class="fc-pill-btn shrink-0 px-3 py-1 rounded-full text-[10px] font-bold tracking-wide leading-none whitespace-nowrap">
+            START / リセット
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mochi Zukan (10-Variety Collection) -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-[#ffe270]">🍡 お餅図鑑コレクション（全10種）</h2>
+          <p class="text-[11px] text-[var(--muted-foreground)]">スコア帯ごとに違うお餅が完成！ コンプリートを目指そう（ブラウザ自動保存）</p>
+        </div>
+        <div class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#3b1526] border border-[#d9b452] text-[#ffe270]" id="zukan-progress">
+          発見: 0 / 10
+        </div>
+      </div>
+      <div id="zukan-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      const W = 320;
+      const H = 224;
+      const ROUND_SEC = 25;
+
+      const MD = window.MochiData;
+      const MA = window.MochiAudio;
+
+      // Saved state
+      let saveData = window.SheepSave
+        ? window.SheepSave.loadMochi()
+        : { highScore: 0, bestMochiId: null, bestMochiName: '-', bestRank: '-', maxStretch: 0, maxHits: 0, unlocked: [], playCount: 0 };
+
+      // Game State
+      let phase = 'title'; // title | play | result
+      let time = 0;
+      let timeLeft = ROUND_SEC;
+      let score = 0;
+      let hits = 0;
+      let combo = 0;
+      let lastHand = null; // 'L' | 'R'
+      let altStreak = 0;
+      let viewers = 150;
+      let hype = 0; // 0..100
+      let feverTimer = 0;
+      let stretchM = 0.2; // meters
+      let shake = 0;
+      let resultLockUntil = 0;
+      let lastTickSec = ROUND_SEC;
+      let resultMochi = null;
+      let isNewUnlock = false;
+
+      // Mallet & mochi squash physics
+      let malletSwing = 0; // 0=raised, 1=down impact
+      let malletDir = 1;   // visual alternation
+      let mochiSquash = 0; // >0 squished flat, <0 stretched up
+      let mochiVel = 0;
+      let impactFlash = 0;
+
+      // Kone Chance (Listener water-flip bonus!)
+      let koneActive = false;
+      let koneTimer = 0;
+      let koneCooldown = 5.5;
+      let koneSuccessAnim = 0;
+      let koneCount = 0;
+
+      // VTuber dialogue & listener comments
+      let vtuberMood = 'idle'; // idle | happy | excited | kone
+      let vtuberMoodTimer = 0;
+      let dialogue = '2027年もこもこもちつき！\nY・Bれんだでスタート♪';
+      let streamComments = [];
+      let commentTimer = 1.2;
+      let particles = [];
+      let floatTexts = [];
+      let snow = [];
+
+      for (let i = 0; i < 24; i++) {
+        snow.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vy: 12 + Math.random() * 18,
+          vx: (Math.random() - 0.5) * 10,
+          col: ['#fff8eb', '#ffe270', '#ff85a8'][i % 3],
+          size: i % 3 === 0 ? 2 : 1,
+        });
+      }
+
+      function pick(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function pushComment(text, col = '#ffffff', big = false) {
+        streamComments.push({
+          text,
+          x: W + 8,
+          y: 26 + Math.floor(Math.random() * 44),
+          spd: big ? 84 : 46 + Math.random() * 26,
+          col,
+          big,
+        });
+        if (streamComments.length > 9) streamComments.shift();
+      }
+
+      function spawnParticles(x, y, col, n = 6) {
+        for (let i = 0; i < n; i++) {
+          const ang = -Math.PI * Math.random();
+          const spd = 28 + Math.random() * 68;
+          particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 14,
+            col,
+            life: 0.35 + Math.random() * 0.25,
+          });
+        }
+      }
+
+      function setDialogue(text, nextMood = 'happy', dur = 1.6) {
+        dialogue = text;
+        vtuberMood = nextMood;
+        vtuberMoodTimer = dur;
+      }
+
+      function getCurrentTier() {
+        return MD.getMochiForScore(score);
+      }
+
+      function getNextTier() {
+        for (const m of MD.MOCHI_TYPES) {
+          if (score < m.minScore) return m;
+        }
+        return null;
+      }
+
+      function startGame() {
+        phase = 'play';
+        timeLeft = ROUND_SEC;
+        lastTickSec = ROUND_SEC;
+        score = 0;
+        hits = 0;
+        combo = 0;
+        lastHand = null;
+        altStreak = 0;
+        viewers = 180;
+        hype = 0;
+        feverTimer = 0;
+        stretchM = 0.2;
+        shake = 0;
+        malletSwing = 0;
+        mochiSquash = 0;
+        mochiVel = 0;
+        impactFlash = 0;
+        koneActive = false;
+        koneTimer = 0;
+        koneCooldown = 4.8;
+        koneSuccessAnim = 0;
+        koneCount = 0;
+        resultMochi = null;
+        isNewUnlock = false;
+        particles = [];
+        floatTexts = [];
+        streamComments = [];
+
+        updateSharePanel();
+        setDialogue(pick(MD.VTUBER_LINES.start), 'happy', 2.0);
+        pushComment('もちつきスタート！', '#ffe270', true);
+        pushComment('よいしょー！！', '#ffffff');
+        pushComment('連打がんばれ〜', '#ffb3c6');
+        MA.playStart();
+      }
+
+      function pound(hand) {
+        if (phase !== 'play') return;
+        hits++;
+        combo++;
+        const isAlt = lastHand !== null && lastHand !== hand;
+        if (isAlt) altStreak++;
+        else altStreak = 0;
+        lastHand = hand;
+        malletDir = hand === 'L' ? -1 : 1;
+
+        const isFever = feverTimer > 0;
+        const altMult = isAlt ? 1.35 : 1.0;
+        const feverMult = isFever ? 2.0 : 1.0;
+        const comboBonus = Math.min(40, Math.floor(combo / 6) * 5);
+        const pts = Math.round((48 + comboBonus) * altMult * feverMult);
+
+        score += pts;
+        stretchM += (isFever ? 0.14 : 0.07) * altMult;
+        viewers += isFever ? 9 : (isAlt ? 5 : 3);
+
+        // Visual slam & bounce!
+        malletSwing = 1.0;
+        mochiSquash = 1.0;
+        mochiVel = -8.5;
+        impactFlash = 0.08;
+        shake = isFever ? 3.5 : (isAlt ? 2.2 : 1.4);
+
+        const mx = 160;
+        const my = 148;
+        spawnParticles(mx, my, isFever ? '#ffe270' : '#fffdf0', isFever ? 8 : 5);
+        if (isAlt && altStreak >= 3) {
+          spawnParticles(mx, my - 4, '#ff85a8', 3);
+        }
+
+        const popLabel = isFever
+          ? `FEVER +${pts}`
+          : (isAlt && altStreak >= 2 ? `交互! +${pts}` : `+${pts}`);
+        floatTexts.push({
+          x: mx + (Math.random() - 0.5) * 34,
+          y: my - 16,
+          text: popLabel,
+          col: isFever ? '#ffe252' : (isAlt ? '#9fe7ff' : '#ffffff'),
+          life: 0.55,
+        });
+
+        // HYPE meter -> FEVER!
+        if (!isFever) {
+          hype = Math.min(100, hype + (isAlt ? 4.4 : 3.0));
+          if (hype >= 100) {
+            feverTimer = 6.0;
+            hype = 100;
+            shake = 6;
+            setDialogue(pick(MD.VTUBER_LINES.fever), 'excited', 3.0);
+            pushComment(pick(MD.CHEER_COMMENTS.fever), '#ffe270', true);
+            pushComment('もこもこFEVER!!', '#ff85a8', true);
+            MA.playFever();
+          }
+        }
+
+        if (hits % 18 === 0 && !isFever) {
+          setDialogue(pick(altStreak >= 4 ? MD.VTUBER_LINES.perfect : MD.VTUBER_LINES.good), 'happy', 1.4);
+        }
+        MA.playPound(combo, isFever, isAlt);
+      }
+
+      function triggerKone() {
+        if (phase !== 'play') return;
+        if (!koneActive) {
+          // Gentle feedback if tapped early: still counts as a small pound so mashing never feels broken!
+          pound(lastHand === 'L' ? 'R' : 'L');
+          return;
+        }
+        koneActive = false;
+        koneTimer = 0;
+        koneCooldown = 4.5 + Math.random() * 2.0;
+        koneSuccessAnim = 0.55;
+        koneCount++;
+
+        const bonus = feverTimer > 0 ? 1200 : 750;
+        score += bonus;
+        stretchM += 1.8;
+        viewers += 85;
+        hype = Math.min(100, hype + 28);
+        shake = 5;
+        mochiSquash = -0.9; // big stretchy bounce up!
+        spawnParticles(160, 144, '#70e8ff', 12);
+        spawnParticles(160, 144, '#ffe270', 10);
+        floatTexts.push({ x: 160, y: 120, text: `こね成功! +${bonus}`, col: '#ffe252', life: 0.95 });
+        setDialogue(pick(MD.VTUBER_LINES.kone), 'excited', 2.0);
+        pushComment(pick(MD.CHEER_COMMENTS.kone), '#70e8ff', true);
+        MA.playKone();
+      }
+
+      function finishRound() {
+        phase = 'result';
+        resultLockUntil = performance.now() + 850;
+        koneActive = false;
+        resultMochi = getCurrentTier();
+
+        const prevUnlocked = Array.isArray(saveData.unlocked) ? saveData.unlocked : [];
+        isNewUnlock = !prevUnlocked.includes(resultMochi.id);
+
+        if (window.SheepSave) {
+          saveData = window.SheepSave.recordMochi({
+            score,
+            mochiId: resultMochi.id,
+            mochiName: resultMochi.name,
+            rank: resultMochi.rank,
+            stretch: stretchM,
+            hits,
+          });
+        }
+
+        setDialogue(resultMochi.comment, resultMochi.rank.startsWith('S') ? 'excited' : 'happy', 99);
+        pushComment(`完成：${resultMochi.name}！`, resultMochi.col, true);
+        pushComment(`伸び ${stretchM.toFixed(1)}m すごw`, '#ffe270');
+        MA.playResult(resultMochi.rank);
+        updateSharePanel();
+        renderZukan();
+      }
+
+      function getShareText() {
+        if (!resultMochi) return '';
+        const unlockedCnt = (saveData.unlocked || []).length;
+        return `【SHEEP MOCHI! 2027 もちつき結果】\n完成：${resultMochi.name}（RANK ${resultMochi.rank}）\nSCORE：${score.toLocaleString()} / ${hits}回ぺったん！\nお餅の伸び：${stretchM.toFixed(1)}m（図鑑 ${unlockedCnt}/${MD.MOCHI_TYPES.length}種）\n「${resultMochi.comment}」\n▶ 遊ぶ: https://youki-dmp.github.io/sheep-games-2027/mochi.html\n#SHEEPMOCHI #未年 #VTuber #お正月`;
+      }
+
+      function updateSharePanel() {
+        const panel = document.getElementById('share-panel');
+        if (phase === 'result' && resultMochi) {
+          panel.classList.remove('hidden');
+          document.getElementById('share-title').textContent =
+            `完成：【${resultMochi.name}】（RANK ${resultMochi.rank} / ${score.toLocaleString()}点 / 伸び${stretchM.toFixed(1)}m）${isNewUnlock ? ' ★NEW!' : ''}`;
+          document.getElementById('share-sub').textContent = `「${resultMochi.comment}」`;
+        } else {
+          panel.classList.add('hidden');
+        }
+      }
+
+      // Update loop
+      function update(dt) {
+        time += dt;
+
+        // Snow / gold confetti
+        const sMult = feverTimer > 0 ? 2.4 : 1.0;
+        for (const s of snow) {
+          s.y += s.vy * sMult * dt;
+          s.x += (s.vx + Math.sin(time * 2 + s.y * 0.04) * 8) * dt;
+          if (s.y > H + 4) { s.y = -4; s.x = Math.random() * W; }
+          if (s.x < -4) s.x = W + 4;
+          if (s.x > W + 4) s.x = -4;
+        }
+
+        // Comments, particles, float texts
+        for (const c of streamComments) c.x -= c.spd * dt;
+        streamComments = streamComments.filter(c => c.x > -150);
+
+        for (const p of particles) {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 180 * dt;
+          p.life -= dt;
+        }
+        particles = particles.filter(p => p.life > 0);
+
+        for (const ft of floatTexts) {
+          ft.y -= 22 * dt;
+          ft.life -= dt;
+        }
+        floatTexts = floatTexts.filter(ft => ft.life > 0);
+
+        if (shake > 0) shake = Math.max(0, shake - dt * 18);
+        if (impactFlash > 0) impactFlash = Math.max(0, impactFlash - dt);
+        if (malletSwing > 0) malletSwing = Math.max(0, malletSwing - dt * 7.5);
+        if (koneSuccessAnim > 0) koneSuccessAnim = Math.max(0, koneSuccessAnim - dt);
+        if (vtuberMoodTimer > 0) {
+          vtuberMoodTimer -= dt;
+          if (vtuberMoodTimer <= 0 && phase === 'play') vtuberMood = feverTimer > 0 ? 'excited' : 'idle';
+        }
+
+        // Springy mochi squash physics
+        mochiVel += (-mochiSquash * 140 - mochiVel * 12) * dt;
+        mochiSquash += mochiVel * dt;
+
+        // BGM
+        const urgent = phase === 'play' && timeLeft <= 5;
+        MA.updateBgm(dt, phase === 'play', feverTimer > 0, urgent);
+
+        if (phase !== 'play') return;
+
+        // Countdown
+        timeLeft = Math.max(0, timeLeft - dt);
+        const curSec = Math.ceil(timeLeft);
+        if (curSec <= 5 && curSec > 0 && curSec < lastTickSec) {
+          MA.playTick(true);
+          pushComment(`あと${curSec}びょう！！`, '#ff85a8', true);
+        }
+        lastTickSec = curSec;
+        if (timeLeft <= 0) {
+          finishRound();
+          return;
+        }
+
+        // Fever countdown
+        if (feverTimer > 0) {
+          feverTimer = Math.max(0, feverTimer - dt);
+          hype = (feverTimer / 6.0) * 100;
+          if (feverTimer <= 0) {
+            hype = 0;
+            vtuberMood = 'idle';
+          }
+        }
+
+        // Kone Chance scheduler
+        if (koneActive) {
+          koneTimer -= dt;
+          if (koneTimer <= 0) {
+            koneActive = false;
+            koneCooldown = 4.2 + Math.random() * 1.8;
+          }
+        } else if (timeLeft > 2.5) {
+          koneCooldown -= dt;
+          if (koneCooldown <= 0) {
+            koneActive = true;
+            koneTimer = 2.4;
+            pushComment('いま！こねチャンス[A]！', '#70e8ff', true);
+            setDialogue('リスナーさんがこねてる！\n[A]でボーナスだよ！', 'happy', 2.0);
+          }
+        }
+
+        // Ambient comments
+        commentTimer -= dt;
+        if (commentTimer <= 0) {
+          commentTimer = feverTimer > 0 ? 1.1 : 1.9 + Math.random() * 1.2;
+          const pool = feverTimer > 0 ? MD.CHEER_COMMENTS.fever : MD.CHEER_COMMENTS.normal;
+          pushComment(pick(pool), feverTimer > 0 ? '#ffe270' : '#f5e8ff');
+        }
+      }
+
+      // ---- Pixel-Art Drawing Helpers ----
+      function drawBox(x, y, w, h, bg = '#240f1c', border = '#f2d16b', inner = '#8c2d43') {
+        ctx.fillStyle = border;
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = inner;
+        ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+        ctx.fillStyle = bg;
+        ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
+      }
+
+      // Sheep-Kigurumi VTuber pounding with wooden kine mallet!
+      function drawSheepPounder(ox, oy) {
+        const bob = Math.round(Math.sin(time * (feverTimer > 0 ? 16 : 6)) * 1);
+        const lean = Math.round(malletSwing * 6);
+        const x = ox + lean;
+        const y = oy + bob;
+        const px = (dx, dy, w, h, c) => {
+          ctx.fillStyle = c;
+          ctx.fillRect(x + dx * 2, y + dy * 2, w * 2, h * 2);
+        };
+
+        const OUT = '#5e4028';
+        const WOOL = '#fffdf0';
+        const WOOL_S = '#eae1c5';
+        const HORN = '#f5d34c';
+        const EAR = '#ff9fb6';
+        const HAIR = '#0f4c99';
+        const SKIN = '#fdf0df';
+
+        // Ears
+        px(5, 0, 3, 5, OUT); px(6, 1, 1, 3, EAR);
+        px(12, 0, 3, 5, OUT); px(13, 1, 1, 3, EAR);
+
+        // Fluffy body
+        px(2, 4, 16, 18, OUT);
+        px(3, 5, 14, 16, WOOL);
+        px(1, 8, 18, 11, OUT);
+        px(2, 9, 16, 9, WOOL);
+        px(13, 11, 4, 7, WOOL_S);
+
+        // Golden horns
+        px(1, 5, 4, 4, OUT); px(2, 6, 2, 2, HORN);
+        px(15, 5, 4, 4, OUT); px(16, 6, 2, 2, HORN);
+
+        // Face & deep blue hair (facing right toward mortar)
+        px(6, 7, 10, 7, SKIN);
+        px(5, 5, 11, 3, HAIR);
+        px(5, 7, 2, 8, HAIR);  // left sidelock
+        px(14, 7, 2, 7, HAIR); // right sidelock
+
+        // Eyes by mood
+        if (vtuberMood === 'excited' || feverTimer > 0) {
+          px(8, 9, 2, 2, '#101018'); px(8, 9, 1, 1, '#ffe252');
+          px(12, 9, 2, 2, '#101018'); px(12, 9, 1, 1, '#ffe252');
+        } else if (vtuberMood === 'happy') {
+          px(8, 10, 2, 1, '#101018');
+          px(12, 10, 2, 1, '#101018');
+        } else {
+          px(8, 9, 2, 3, '#0e0e14');
+          px(12, 9, 2, 3, '#0e0e14');
+        }
+
+        // Feet
+        px(4, 21, 4, 3, OUT); px(5, 21, 2, 2, SKIN);
+        px(11, 21, 4, 3, OUT); px(12, 21, 2, 2, SKIN);
+
+        // Wooden Kine Mallet! (swings from overhead down onto the mortar at x=160, y=148)
+        ctx.save();
+        const pivotX = x + 30;
+        const pivotY = y + 26;
+        // angle: raised = -1.25 rad, slammed = +0.28 rad
+        const ang = -1.25 + malletSwing * 1.55;
+        ctx.translate(pivotX, pivotY);
+        ctx.rotate(ang);
+        // Handle
+        ctx.fillStyle = '#6b4226';
+        ctx.fillRect(0, -3, 38, 6);
+        ctx.fillStyle = '#b57b4c';
+        ctx.fillRect(1, -2, 36, 3);
+        // Heavy wooden mallet head
+        ctx.fillStyle = '#4a2914';
+        ctx.fillRect(32, -12, 16, 24);
+        ctx.fillStyle = '#d99e5b';
+        ctx.fillRect(34, -10, 12, 20);
+        ctx.fillStyle = '#f2c88b';
+        ctx.fillRect(35, -9, 4, 18);
+        ctx.restore();
+      }
+
+      // Cute Listener Mascot ("ひつじ民") on right side of mortar!
+      function drawListenerHelper(ox, oy) {
+        const jump = koneActive
+          ? Math.round(Math.abs(Math.sin(time * 14)) * -8)
+          : (feverTimer > 0 ? Math.round(Math.abs(Math.sin(time * 12)) * -5) : Math.round(Math.sin(time * 5) * 1));
+        const reach = koneSuccessAnim > 0 ? -10 : (koneActive ? -4 : 0);
+        const x = ox + reach;
+        const y = oy + jump;
+
+        // Fluffy mini-sheep listener silhouette
+        ctx.fillStyle = '#3b2433';
+        ctx.fillRect(x, y + 6, 24, 24);
+        ctx.fillStyle = '#e8f4ff';
+        ctx.fillRect(x + 2, y + 8, 20, 20);
+        // Red hachimaki festival headband!
+        ctx.fillStyle = '#e0314a';
+        ctx.fillRect(x + 1, y + 8, 22, 4);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x + 9, y + 8, 6, 4);
+        // Headband tails fluttering
+        ctx.fillStyle = '#e0314a';
+        ctx.fillRect(x + 23, y + 9 + (Math.floor(time * 10) % 2), 6, 3);
+        // Cute dot eyes
+        ctx.fillStyle = '#140c1a';
+        ctx.fillRect(x + 6, y + 15, 3, 3);
+        ctx.fillRect(x + 13, y + 15, 3, 3);
+        // Cheeks
+        ctx.fillStyle = '#ff99b8';
+        ctx.fillRect(x + 4, y + 18, 2, 2);
+        ctx.fillRect(x + 16, y + 18, 2, 2);
+
+        // Water splash or cheer uchiwa fan
+        if (koneActive || koneSuccessAnim > 0) {
+          ctx.fillStyle = '#70e8ff';
+          ctx.fillRect(x - 10, y + 14, 10, 6);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x - 8, y + 15, 4, 2);
+        } else {
+          const wave = Math.floor(time * 10) % 2 ? -3 : 1;
+          ctx.fillStyle = '#ffe270';
+          ctx.fillRect(x - 8, y + 4 + wave, 10, 10);
+          ctx.fillStyle = '#e0314a';
+          ctx.fillRect(x - 6, y + 6 + wave, 6, 6);
+        }
+      }
+
+      // Wooden Usu Mortar + Evolving Mochi!
+      function drawMortarAndMochi(cx, cy) {
+        // Mochi sitting in the mortar (evolves visually with score!)
+        const sq = Math.max(-0.6, Math.min(1.0, mochiSquash));
+        const baseW = 36 + Math.min(14, Math.floor(score / 1800) * 2);
+        const baseH = 18 + Math.min(10, Math.floor(score / 2200) * 2);
+        const mw = Math.round(baseW + sq * 12);
+        const mh = Math.max(8, Math.round(baseH - sq * 8));
+        const mx = Math.round(cx - mw / 2);
+        const my = Math.round(cy - mh + 4);
+
+        const isGold = score >= 13500;
+        const isCosmic = score >= 17000;
+        const mochiCol = isCosmic
+          ? (Math.floor(time * 10) % 2 ? '#fff4b8' : '#ffd1f2')
+          : (isGold ? '#ffe270' : '#fffdf5');
+        const mochiShade = isGold ? '#d49e24' : '#e6dcc8';
+
+        // Mochi outline & body
+        ctx.fillStyle = '#5e4028';
+        ctx.fillRect(mx - 1, my - 1, mw + 2, mh + 2);
+        ctx.fillStyle = mochiCol;
+        ctx.fillRect(mx, my, mw, mh);
+        ctx.fillStyle = mochiShade;
+        ctx.fillRect(mx, my + mh - 3, mw, 3);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(mx + 4, my + 2, Math.max(6, Math.floor(mw * 0.4)), 3);
+
+        // Rice grains visible when score is low (< 1200)
+        if (score < 1200) {
+          ctx.fillStyle = '#d4c8b4';
+          for (let i = 0; i < 6; i++) {
+            ctx.fillRect(mx + 4 + i * 5, my + 5 + (i % 2) * 3, 2, 2);
+          }
+        }
+
+        // Impact flash ring
+        if (impactFlash > 0) {
+          ctx.strokeStyle = feverTimer > 0 ? '#ffe252' : '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(mx - 4, my - 4, mw + 8, mh + 8);
+        }
+
+        // Wooden Usu Mortar
+        ctx.fillStyle = '#4a2914';
+        ctx.fillRect(cx - 26, cy, 52, 34);
+        ctx.fillStyle = '#9c6234';
+        ctx.fillRect(cx - 24, cy + 2, 48, 30);
+        ctx.fillStyle = '#c4864b';
+        ctx.fillRect(cx - 20, cy + 2, 16, 30);
+        // Mortar rim & rope (shimenawa)
+        ctx.fillStyle = '#6b3e1d';
+        ctx.fillRect(cx - 28, cy, 56, 6);
+        ctx.fillStyle = '#e0b354';
+        ctx.fillRect(cx - 25, cy + 14, 50, 4);
+        ctx.fillStyle = '#b82538';
+        ctx.fillRect(cx - 4, cy + 13, 8, 6);
+      }
+
+      function render() {
+        ctx.save();
+        if (shake > 0) {
+          ctx.translate(
+            Math.round((Math.random() - 0.5) * shake),
+            Math.round((Math.random() - 0.5) * shake)
+          );
+        }
+
+        // First-sunrise New Year sky
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        if (feverTimer > 0) {
+          sky.addColorStop(0, '#4f1232');
+          sky.addColorStop(0.55, '#b8294a');
+          sky.addColorStop(1, '#ffba52');
+        } else {
+          sky.addColorStop(0, '#1e1640');
+          sky.addColorStop(0.55, '#7a2c47');
+          sky.addColorStop(1, '#f29f58');
+        }
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+
+        // Rising Sun
+        ctx.fillStyle = feverTimer > 0 ? '#fff28c' : '#ffe270';
+        ctx.beginPath();
+        ctx.arc(160, 108, feverTimer > 0 ? 34 : 28, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Distant Mt. Fuji
+        ctx.fillStyle = '#2d3b75';
+        ctx.beginPath();
+        ctx.moveTo(76, 152);
+        ctx.lineTo(148, 78);
+        ctx.lineTo(172, 78);
+        ctx.lineTo(244, 152);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#fff9f0';
+        ctx.beginPath();
+        ctx.moveTo(132, 96);
+        ctx.lineTo(148, 78);
+        ctx.lineTo(172, 78);
+        ctx.lineTo(188, 96);
+        ctx.lineTo(172, 92);
+        ctx.lineTo(160, 99);
+        ctx.lineTo(148, 92);
+        ctx.closePath();
+        ctx.fill();
+
+        // Festive Kohaku (red & white) shrine curtain along ground horizon
+        for (let x = 0; x < W; x += 20) {
+          ctx.fillStyle = (x / 20) % 2 === 0 ? '#c9263c' : '#fff7eb';
+          ctx.fillRect(x, 126, 20, 26);
+        }
+        ctx.fillStyle = '#f2d16b';
+        ctx.fillRect(0, 125, W, 2);
+
+        // Snow courtyard floor
+        ctx.fillStyle = '#e8dfd5';
+        ctx.fillRect(0, 152, W, 72);
+        ctx.fillStyle = '#cfc1b4';
+        ctx.fillRect(0, 152, W, 3);
+
+        // Falling snow / gold confetti
+        for (const s of snow) {
+          ctx.fillStyle = s.col;
+          ctx.fillRect(Math.round(s.x), Math.round(s.y), s.size, s.size);
+        }
+
+        // Characters & Mortar
+        drawSheepPounder(78, 122);
+        drawListenerHelper(206, 134);
+        drawMortarAndMochi(160, 148);
+
+        // KONE CHANCE flashy callout!
+        if (koneActive && phase === 'play') {
+          const blink = Math.floor(time * 12) % 2 === 0;
+          drawBox(102, 74, 116, 24, '#1b0d2e', blink ? '#ffe252' : '#70e8ff', '#3a7bd5');
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 9px monospace';
+          ctx.fillStyle = blink ? '#ffe252' : '#ffffff';
+          ctx.fillText('こねチャンス! [A]', 160, 89);
+          ctx.textAlign = 'left';
+        }
+
+        // Particles & Floating Texts
+        for (const p of particles) {
+          ctx.fillStyle = p.col;
+          ctx.fillRect(Math.round(p.x), Math.round(p.y), 3, 3);
+        }
+        ctx.font = 'bold 9px monospace';
+        ctx.textAlign = 'center';
+        for (const ft of floatTexts) {
+          ctx.fillStyle = '#000000';
+          ctx.fillText(ft.text, Math.round(ft.x) + 1, Math.round(ft.y) + 1);
+          ctx.fillStyle = ft.col;
+          ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
+        }
+        ctx.textAlign = 'left';
+
+        // Live scrolling listener comments
+        for (const c of streamComments) {
+          ctx.font = c.big ? 'bold 9px monospace' : '8px monospace';
+          ctx.fillStyle = 'rgba(0,0,0,0.65)';
+          ctx.fillText(c.text, Math.round(c.x) + 1, Math.round(c.y) + 1);
+          ctx.fillStyle = c.col;
+          ctx.fillText(c.text, Math.round(c.x), Math.round(c.y));
+        }
+
+        // Bottom RPG Progress & Dialogue Strip
+        drawBox(6, 188, W - 12, 32, '#1a0a16', '#f2d16b', '#9e2b45');
+        const curTier = getCurrentTier();
+        const nextTier = getNextTier();
+        ctx.font = 'bold 8px monospace';
+        ctx.fillStyle = curTier.col;
+        ctx.fillText(`いま: ${curTier.name}`, 12, 199);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#9fe7ff';
+        ctx.fillText(`のび ${stretchM.toFixed(1)}m`, W - 12, 199);
+        ctx.textAlign = 'left';
+
+        // Progress bar toward next mochi tier
+        ctx.fillStyle = '#381524';
+        ctx.fillRect(12, 204, 150, 7);
+        let prog = 1;
+        if (nextTier) {
+          const span = Math.max(1, nextTier.minScore - curTier.minScore);
+          prog = Math.min(1, Math.max(0, (score - curTier.minScore) / span));
+        }
+        ctx.fillStyle = feverTimer > 0 ? '#ffe252' : '#ff70a6';
+        ctx.fillRect(13, 205, Math.round(148 * prog), 5);
+        ctx.font = '7px monospace';
+        ctx.fillStyle = '#fff0d4';
+        ctx.fillText(
+          nextTier ? `つぎ: ${nextTier.name} (${nextTier.minScore - score})` : 'MAXランク到達!!',
+          168,
+          210
+        );
+
+        // Top Broadcast HUD bar
+        ctx.fillStyle = 'rgba(18, 10, 28, 0.82)';
+        ctx.fillRect(0, 0, W, 16);
+        ctx.fillStyle = Math.floor(time * 2) % 2 === 0 ? '#ff3366' : '#ffe270';
+        ctx.fillRect(6, 6, 4, 4);
+        ctx.font = 'bold 8px monospace';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(`LIVE ${viewers}人`, 14, 11);
+        ctx.fillStyle = '#ffe270';
+        ctx.fillText(`SCORE ${String(score).padStart(5, '0')}`, 88, 11);
+        ctx.fillStyle = timeLeft <= 5 && phase === 'play' ? '#ff5e78' : '#9fe7ff';
+        ctx.fillText(`${timeLeft.toFixed(1)}s`, 188, 11);
+
+        // HYPE Gauge
+        ctx.fillStyle = feverTimer > 0 ? '#ffe252' : '#ff9eb0';
+        ctx.fillText(feverTimer > 0 ? 'FEVER' : 'HYPE', 226, 11);
+        ctx.fillStyle = '#332042';
+        ctx.fillRect(262, 5, 50, 6);
+        ctx.fillStyle = feverTimer > 0
+          ? (Math.floor(time * 12) % 2 ? '#ffe270' : '#ff5e8c')
+          : '#ff5e8c';
+        ctx.fillRect(263, 6, Math.round((hype / 100) * 48), 4);
+
+        // ---- Title Overlay ----
+        if (phase === 'title') {
+          ctx.fillStyle = 'rgba(20, 6, 16, 0.84)';
+          ctx.fillRect(46, 36, 228, 134);
+          ctx.strokeStyle = '#ffe270';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(48, 38, 224, 130);
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 9px monospace';
+          ctx.fillStyle = '#ff9eb0';
+          ctx.fillText('2027 新春・未年もちつき', 160, 58);
+          ctx.font = 'bold 14px monospace';
+          ctx.fillStyle = '#ffe270';
+          ctx.fillText('SHEEP MOCHI!', 160, 79);
+          ctx.font = '8px monospace';
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText('25秒ひたすら連打で全10種のお餅を作ろう!', 160, 102);
+          ctx.fillStyle = '#9fe7ff';
+          ctx.fillText('Y↔B 交互連打でスコア×1.35倍!', 160, 118);
+          ctx.fillStyle = '#ffe270';
+          ctx.fillText(`BEST ${saveData.highScore.toLocaleString()} / 図鑑 ${(saveData.unlocked || []).length}/10`, 160, 136);
+          if (Math.floor(time * 2.5) % 2 === 0) {
+            ctx.fillStyle = '#a8ffbf';
+            ctx.fillText('TAP OR ENTER TO START', 160, 156);
+          }
+          ctx.textAlign = 'left';
+        }
+
+        // ---- Result Card Overlay (with Custom 64x64 Pixel-Art Mochi!) ----
+        if (phase === 'result' && resultMochi) {
+          ctx.fillStyle = 'rgba(18, 6, 16, 0.9)';
+          ctx.fillRect(24, 24, 272, 168);
+          ctx.strokeStyle = resultMochi.col;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(26, 26, 268, 164);
+
+          // Left box: Pixel-art of the completed Mochi!
+          drawBox(36, 48, 76, 76, '#261224', resultMochi.col, '#6b2038');
+          MD.drawMochiArt(ctx, resultMochi.id, 74, 86, 2, time);
+
+          // Top header
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 9px monospace';
+          ctx.fillStyle = '#fff0d4';
+          ctx.fillText(isNewUnlock ? '★ NEWお餅はっけん！ ★' : '2027年 お餅かんせい！', 160, 41);
+
+          // Right info block
+          ctx.textAlign = 'left';
+          ctx.font = 'bold 10px monospace';
+          ctx.fillStyle = resultMochi.col;
+          ctx.fillText(resultMochi.name, 120, 62);
+          ctx.font = 'bold 9px monospace';
+          ctx.fillStyle = '#ffe270';
+          ctx.fillText(`RANK ${resultMochi.rank}  [${resultMochi.tag}]`, 120, 77);
+          ctx.font = '8px monospace';
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(`SCORE : ${score.toLocaleString()}`, 120, 94);
+          ctx.fillText(`ぺったん: ${hits}回  のび: ${stretchM.toFixed(1)}m`, 120, 107);
+          ctx.fillStyle = '#9fe7ff';
+          ctx.fillText(`同接: ${viewers}人 / 図鑑 ${(saveData.unlocked || []).length}/10`, 120, 120);
+
+          // Comment box
+          drawBox(36, 130, 248, 34, '#140812', '#f2d16b', '#592030');
+          ctx.font = '8px monospace';
+          ctx.fillStyle = '#fff6e0';
+          if (resultMochi.comment.length > 26) {
+            ctx.fillText(`「${resultMochi.comment.slice(0, 26)}`, 42, 145);
+            ctx.fillText(` ${resultMochi.comment.slice(26)}」`, 42, 157);
+          } else {
+            ctx.fillText(`「${resultMochi.comment}」`, 42, 145);
+          }
+
+          ctx.textAlign = 'center';
+          if (Math.floor(time * 2.5) % 2 === 0) {
+            ctx.font = 'bold 8px monospace';
+            ctx.fillStyle = '#ffe270';
+            ctx.fillText('START / ENTER でもう1回つく！', 160, 181);
+          }
+          ctx.textAlign = 'left';
+        }
+
+        ctx.restore();
+      }
+
+      // ---- Render 10-Variety Mochi Zukan below game ----
+      function renderZukan() {
+        const grid = document.getElementById('zukan-grid');
+        const unlocked = new Set(saveData.unlocked || []);
+        document.getElementById('zukan-progress').textContent = `発見: ${unlocked.size} / ${MD.MOCHI_TYPES.length}`;
+        grid.innerHTML = '';
+
+        for (const m of MD.MOCHI_TYPES) {
+          const isOpen = unlocked.has(m.id);
+          const card = document.createElement('div');
+          card.className = `rounded-lg p-2 border text-center flex flex-col items-center gap-1 ${
+            isOpen ? 'bg-[#33162a] border-[#d9b452]' : 'bg-[#1a0d18] border-[#4a2b3d] opacity-75'
+          }`;
+
+          const thumb = document.createElement('canvas');
+          thumb.width = 48;
+          thumb.height = 48;
+          thumb.className = 'pixelated rounded bg-[#140812] border border-[#5c3a4c]';
+          const tctx = thumb.getContext('2d');
+          tctx.imageSmoothingEnabled = false;
+          if (isOpen) {
+            MD.drawMochiArt(tctx, m.id, 24, 24, 1.35, 0);
+          } else {
+            tctx.fillStyle = '#3b2433';
+            tctx.font = 'bold 18px monospace';
+            tctx.textAlign = 'center';
+            tctx.fillText('?', 24, 30);
+          }
+
+          const title = document.createElement('div');
+          title.className = 'text-[11px] font-bold leading-tight';
+          title.style.color = isOpen ? m.col : '#9e8494';
+          title.textContent = isOpen ? m.name : '？？？';
+
+          const sub = document.createElement('div');
+          sub.className = 'text-[10px] text-[#dec4d0]';
+          sub.textContent = isOpen ? `RANK ${m.rank}` : `${m.minScore.toLocaleString()}pt〜`;
+
+          card.append(thumb, title, sub);
+          grid.appendChild(card);
+        }
+      }
+
+      // ---- Keyboard Controls ----
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) {
+          e.preventDefault();
+        }
+        if (e.repeat) return;
+        if (e.code === 'Enter') {
+          if (phase === 'title' || (phase === 'result' && performance.now() >= resultLockUntil)) {
+            MA.init();
+            startGame();
+          }
+          return;
+        }
+        if (phase === 'title') {
+          if (['KeyZ', 'KeyX', 'Space', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+            MA.init();
+            startGame();
+          }
+          return;
+        }
+        if (phase !== 'play') return;
+        if (e.code === 'KeyZ' || e.code === 'ArrowLeft' || e.code === 'KeyA') pound('L');
+        else if (e.code === 'KeyX' || e.code === 'ArrowRight' || e.code === 'KeyD') pound('R');
+        else if (e.code === 'Space' || e.code === 'KeyC' || e.code === 'ArrowUp') triggerKone();
+      });
+
+      // ---- Unified Multi-Touch SFC Dual-Thumb Drum-Roll Pad ----
+      const buzz = (ms = 6) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch {} };
+      const fcFaceEl = document.querySelector('#fc-pad .fc-face');
+      const btnY = document.getElementById('btn-fc-y');
+      const btnB = document.getElementById('btn-fc-b');
+      const btnA = document.getElementById('btn-fc-a');
+      let downY = false, downB = false, downA = false;
+
+      function setPadButtons(yOn, bOn, aOn) {
+        if (yOn && !downY) {
+          if (phase === 'title') { MA.init(); startGame(); }
+          else if (phase === 'play') { buzz(6); pound('L'); }
+        }
+        if (bOn && !downB) {
+          if (phase === 'title') { MA.init(); startGame(); }
+          else if (phase === 'play') { buzz(6); pound('R'); }
+        }
+        if (aOn && !downA) {
+          if (phase === 'play') { buzz(10); triggerKone(); }
+        }
+        downY = yOn;
+        downB = bOn;
+        downA = aOn;
+        if (btnY) btnY.classList.toggle('is-pressed', yOn);
+        if (btnB) btnB.classList.toggle('is-pressed', bOn);
+        if (btnA) btnA.classList.toggle('is-pressed', aOn);
+      }
+
+      function updatePadFromContacts(points) {
+        if (!btnY || !btnB || !btnA) return;
+        const ry = btnY.getBoundingClientRect();
+        const rb = btnB.getBoundingClientRect();
+        const ra = btnA.getBoundingClientRect();
+        const yx = ry.left + ry.width / 2, yy = ry.top + ry.height / 2;
+        const bx = rb.left + rb.width / 2, by = rb.top + rb.height / 2;
+        const ax = ra.left + ra.width / 2, ay = ra.top + ra.height / 2;
+        const rY = ry.width * 0.65;
+        const rB = rb.width * 0.65;
+        const rA = ra.width * 0.65;
+        let y = false, b = false, a = false;
+        for (const pt of points) {
+          if (Math.hypot(pt.clientX - yx, pt.clientY - yy) <= rY) y = true;
+          else if (Math.hypot(pt.clientX - bx, pt.clientY - by) <= rB) b = true;
+          else if (Math.hypot(pt.clientX - ax, pt.clientY - ay) <= rA) a = true;
+        }
+        setPadButtons(y, b, a);
+      }
+
+      if (fcFaceEl) {
+        const handleFaceTouch = (e) => {
+          e.preventDefault();
+          const list = [];
+          for (let i = 0; i < e.touches.length; i++) list.push(e.touches[i]);
+          updatePadFromContacts(list);
+        };
+        fcFaceEl.addEventListener('touchstart', handleFaceTouch, { passive: false });
+        fcFaceEl.addEventListener('touchmove', handleFaceTouch, { passive: false });
+        fcFaceEl.addEventListener('touchend', handleFaceTouch, { passive: false });
+        fcFaceEl.addEventListener('touchcancel', handleFaceTouch, { passive: false });
+
+        const activePtrs = new Map();
+        const syncPtrs = () => updatePadFromContacts([...activePtrs.values()]);
+        fcFaceEl.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'touch') return;
+          e.preventDefault();
+          activePtrs.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+          syncPtrs();
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!activePtrs.has(e.pointerId)) return;
+          activePtrs.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+          syncPtrs();
+        });
+        const endPtr = (e) => {
+          if (!activePtrs.has(e.pointerId)) return;
+          activePtrs.delete(e.pointerId);
+          syncPtrs();
+        };
+        window.addEventListener('pointerup', endPtr);
+        window.addEventListener('pointercancel', endPtr);
+      }
+
+      // Tap canvas directly: start on title/result (guarded), or pound alternating during play!
+      canvas.addEventListener('pointerdown', (e) => {
+        if (phase === 'title') {
+          MA.init();
+          startGame();
+        } else if (phase === 'result' && performance.now() >= resultLockUntil) {
+          MA.init();
+          startGame();
+        } else if (phase === 'play') {
+          const rect = canvas.getBoundingClientRect();
+          const relX = (e.clientX - rect.left) / rect.width;
+          if (koneActive && relX > 0.35 && relX < 0.65) triggerKone();
+          else pound(relX < 0.5 ? 'L' : 'R');
+        }
+      });
+
+      // START / Top buttons
+      const btnFcStart = document.getElementById('btn-fc-start');
+      if (btnFcStart) {
+        const fireStart = (e) => {
+          e.preventDefault();
+          if (phase === 'result' && performance.now() < resultLockUntil) return;
+          buzz(10);
+          MA.init();
+          startGame();
+        };
+        btnFcStart.addEventListener('touchstart', fireStart, { passive: false });
+        btnFcStart.addEventListener('pointerdown', (e) => {
+          if (e.pointerType !== 'touch') fireStart(e);
+        });
+      }
+
+      const btnPad = document.getElementById('btn-pad');
+      const fcPad = document.getElementById('fc-pad');
+      if (btnPad && fcPad) {
+        btnPad.addEventListener('click', () => {
+          fcPad.classList.toggle('md:hidden');
+          btnPad.textContent = fcPad.classList.contains('md:hidden') ? 'コントローラ' : 'パッド隠す';
+        });
+      }
+      document.getElementById('btn-restart').addEventListener('click', () => {
+        MA.init();
+        startGame();
+      });
+      document.getElementById('btn-sound').addEventListener('click', (e) => {
+        const next = !MA.isEnabled();
+        if (next) MA.init();
+        MA.setEnabled(next);
+        e.currentTarget.textContent = next ? '♪ 音: ON' : '♪ 音: OFF';
+      });
+      document.getElementById('btn-crt').addEventListener('click', (e) => {
+        const crt = document.getElementById('crt');
+        crt.classList.toggle('hidden');
+        e.currentTarget.textContent = crt.classList.contains('hidden') ? 'CRT: OFF' : 'CRT: ON';
+      });
+
+      // Share buttons
+      document.getElementById('btn-share-x').addEventListener('click', () => {
+        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(getShareText())}`, '_blank', 'noopener');
+      });
+      document.getElementById('btn-copy').addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        try {
+          await navigator.clipboard.writeText(getShareText());
+          btn.textContent = 'コピーOK!';
+          setTimeout(() => (btn.textContent = '文をコピー'), 1500);
+        } catch {
+          btn.textContent = '手動コピーしてね';
+          setTimeout(() => (btn.textContent = '文をコピー'), 1500);
+        }
+      });
+      document.getElementById('btn-save-img').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = `sheep_mochi_2027_${resultMochi ? resultMochi.id : 'result'}.png`;
+        a.click();
+      });
+
+      // Init Zukan & Main loop
+      renderZukan();
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        update(dt);
+        if (btnA) btnA.classList.toggle('kone-ready', phase === 'play' && koneActive);
+        render();
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

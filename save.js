@@ -44,7 +44,7 @@ window.SheepSave = (() => {
   }
 
   function clearAll() {
-    const keys = ['sheep_drop_save_v1', 'sheep_rock_save_v1', 'sheep_rock_best'];
+    const keys = ['sheep_drop_save_v1', 'sheep_rock_save_v1', 'sheep_rock_best', 'sheep_mochi_save_v1'];
     for (const k of keys) {
       try { localStorage.removeItem(k); } catch {}
       deleteCookie(k);
@@ -102,5 +102,40 @@ window.SheepSave = (() => {
     return cur;
   }
 
-  return { get, set, clearAll, loadPuzzle, recordPuzzle, loadAction, recordAction };
+  function loadMochi() {
+    return get('sheep_mochi_save_v1', {
+      highScore: 0,
+      bestMochiId: null,
+      bestMochiName: '-',
+      bestRank: '-',
+      maxStretch: 0,
+      maxHits: 0,
+      unlocked: [],
+      playCount: 0,
+    });
+  }
+
+  function recordMochi({ score = 0, mochiId = null, mochiName = '-', rank = '-', stretch = 0, hits = 0 }) {
+    const cur = loadMochi();
+    cur.playCount = (cur.playCount || 0) + 1;
+    if (score >= (cur.highScore || 0)) {
+      cur.highScore = score;
+      if (mochiId) cur.bestMochiId = mochiId;
+      if (mochiName && mochiName !== '-') cur.bestMochiName = mochiName;
+      if (rank && rank !== '-') cur.bestRank = rank;
+    }
+    if (stretch > (cur.maxStretch || 0)) cur.maxStretch = Number(stretch.toFixed(1));
+    if (hits > (cur.maxHits || 0)) cur.maxHits = hits;
+    if (!Array.isArray(cur.unlocked)) cur.unlocked = [];
+    if (mochiId && !cur.unlocked.includes(mochiId)) cur.unlocked.push(mochiId);
+    set('sheep_mochi_save_v1', cur);
+    return cur;
+  }
+
+  return {
+    get, set, clearAll,
+    loadPuzzle, recordPuzzle,
+    loadAction, recordAction,
+    loadMochi, recordMochi,
+  };
 })();
