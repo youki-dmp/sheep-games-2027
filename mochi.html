@@ -261,6 +261,11 @@
       let isNewUnlock = false;
       let lastTierIdx = 0;
       let spurtBannerShown = false;
+      let hitMarks = [];
+      let goldenRingTimer = 0; // >0 while shrinking; <=0.16 is PERFECT window!
+      let goldenCooldown = 1.6;
+      let justHits = 0;
+      let prevBestScore = 0;
 
       // Mallet & mochi squash physics
       let malletSwing = 0; // 0=raised, 1=down impact
@@ -361,6 +366,11 @@
         isNewUnlock = false;
         lastTierIdx = 0;
         spurtBannerShown = false;
+        hitMarks = [];
+        goldenRingTimer = 0;
+        goldenCooldown = 1.5;
+        justHits = 0;
+        prevBestScore = saveData.highScore || 0;
         if (VFX) VFX.clearAll();
         particles = [];
         floatTexts = [];
@@ -386,22 +396,40 @@
 
         const isFever = feverTimer > 0;
         const isSpurt = timeLeft <= 3;
+        // Game-Mechanics #4: Perfect Timing golden ring window (160ms, 3x bonus!)
+        const isJust = goldenRingTimer > 0 && goldenRingTimer <= 0.16;
+        if (isJust) {
+          justHits++;
+          goldenRingTimer = 0;
+          goldenCooldown = 1.8;
+        }
         const altMult = isAlt ? 1.35 : 1.0;
         const feverMult = isFever ? 2.0 : 1.0;
         const spurtMult = isSpurt ? 1.25 : 1.0;
+        const justMult = isJust ? 3.0 : 1.0;
         const comboBonus = Math.min(45, Math.floor(combo / 10) * 5);
-        const pts = Math.round((40 + comboBonus) * altMult * feverMult * spurtMult);
+        const pts = Math.round((40 + comboBonus) * altMult * feverMult * spurtMult * justMult);
 
         score += pts;
-        stretchM += (isFever ? 0.16 : 0.08) * altMult;
-        viewers += isFever ? 12 : (isAlt ? 6 : 4);
+        stretchM += (isJust ? 0.36 : (isFever ? 0.16 : 0.08)) * altMult;
+        viewers += isJust ? 24 : (isFever ? 12 : (isAlt ? 6 : 4));
 
         // Visual slam & bounce!
         malletSwing = 1.0;
-        mochiSquash = 1.0;
-        mochiVel = -8.5;
-        impactFlash = 0.08;
-        shake = isFever ? 3.5 : (isAlt ? 2.2 : 1.4);
+        mochiSquash = isJust ? 1.35 : 1.0;
+        mochiVel = isJust ? -11.5 : -8.5;
+        impactFlash = isJust ? 0.14 : 0.08;
+        shake = isJust ? 5.5 : (isFever ? 3.5 : (isAlt ? 2.2 : 1.4));
+
+        // Sakurai #130 dark-outlined hit mark
+        hitMarks.push({
+          x: 160 + (Math.random() - 0.5) * 14,
+          y: 144 + (Math.random() - 0.5) * 6,
+          big: isJust || isFever,
+          just: isJust,
+          life: isJust ? 0.24 : 0.13,
+          maxLife: isJust ? 0.24 : 0.13,
+        });
 
         // Listener helper automatically flips the mochi every 6 hits for fun!
         if (hits % 6 === 0) {
@@ -411,21 +439,25 @@
 
         const mx = 160;
         const my = 148;
-        spawnParticles(mx, my, isFever ? '#ffe270' : '#fffdf0', isFever ? 8 : 5);
+        spawnParticles(mx, my, isJust ? '#ffe252' : (isFever ? '#ffe270' : '#fffdf0'), isJust ? 12 : (isFever ? 8 : 5));
         if (isAlt && altStreak >= 3) {
           spawnParticles(mx, my - 4, '#ff85a8', 3);
         }
 
-        const popLabel = isFever
-          ? `FEVER +${pts}`
-          : (isAlt && altStreak >= 2 ? `交互! +${pts}` : `+${pts}`);
+        const popLabel = isJust
+          ? `JUST×3!! +${pts}`
+          : (isFever ? `FEVER +${pts}` : (isAlt && altStreak >= 2 ? `交互! +${pts}` : `+${pts}`));
         floatTexts.push({
           x: mx + (Math.random() - 0.5) * 34,
-          y: my - 16,
+          y: my - (isJust ? 22 : 16),
           text: popLabel,
-          col: isFever ? '#ffe252' : (isAlt ? '#9fe7ff' : '#ffffff'),
-          life: 0.55,
+          col: isJust ? '#ffe252' : (isFever ? '#ffe252' : (isAlt ? '#9fe7ff' : '#ffffff')),
+          life: isJust ? 0.85 : 0.55,
         });
+        if (isJust && VFX) {
+          VFX.triggerDash('JUST ×3!!', '#ffe252', 0.52);
+          pushComment('ジャストぺったん神!!', '#ffe270', true);
+        }
 
         // HYPE meter -> FEVER! (boosted during last-3s spurt so late-game gauge surges)
         if (!isFever) {
@@ -570,8 +602,21 @@
         const urgent = phase === 'play' && timeLeft <= 3;
         MA.updateBgm(dt, phase === 'play', feverTimer > 0, urgent);
         if (VFX) VFX.update(dt);
+        for (const hm of hitMarks) hm.life -= dt;
+        hitMarks = hitMarks.filter(hm => hm.life > 0);
 
         if (phase !== 'play') return;
+
+        // Game-Mechanics #4: Golden Rhythm Cue timer
+        if (goldenRingTimer > 0) {
+          goldenRingTimer = Math.max(0, goldenRingTimer - dt);
+        } else {
+          goldenCooldown -= dt;
+          if (goldenCooldown <= 0 && timeLeft > 0.8) {
+            goldenRingTimer = 0.65;
+            goldenCooldown = 2.0;
+          }
+        }
 
         // Countdown
         timeLeft = Math.max(0, timeLeft - dt);
@@ -878,6 +923,65 @@
         drawListenerHelper(206, 134);
         drawMortarAndMochi(160, 148);
 
+        // Sakurai #177 Mallet Wind-Slash (風切り) arc on impact!
+        if (malletSwing > 0.32) {
+          ctx.save();
+          ctx.strokeStyle = feverTimer > 0 ? '#ffe252' : (altStreak >= 3 ? '#70e8ff' : '#ffffff');
+          ctx.lineWidth = feverTimer > 0 ? 4 : 3;
+          ctx.globalAlpha = Math.min(0.9, malletSwing);
+          ctx.beginPath();
+          ctx.arc(140, 138, 28, -Math.PI * 0.78, -Math.PI * 0.08);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Game-Mechanics #4: Shrinking Golden Rhythm Ring around the mortar
+        if (phase === 'play' && goldenRingTimer > 0) {
+          const isWindow = goldenRingTimer <= 0.16;
+          const r = 16 + (goldenRingTimer / 0.65) * 32;
+          ctx.save();
+          ctx.strokeStyle = '#1a0612';
+          ctx.lineWidth = isWindow ? 4 : 3;
+          ctx.beginPath();
+          ctx.arc(160, 146, r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = isWindow ? '#ffffff' : '#ffe252';
+          ctx.lineWidth = isWindow ? 2.5 : 1.5;
+          ctx.beginPath();
+          ctx.arc(160, 146, r, 0, Math.PI * 2);
+          ctx.stroke();
+          if (isWindow) {
+            ctx.font = 'bold 8px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#ffe252';
+            ctx.fillText('★JUST!★', 160, 122);
+            ctx.textAlign = 'left';
+          }
+          ctx.restore();
+        }
+
+        // Sakurai #130 dark-outlined Hit Marks
+        for (const hm of hitMarks) {
+          const p = 1 - hm.life / hm.maxLife;
+          const rad = (hm.just ? 20 : (hm.big ? 13 : 8)) * (0.4 + p * 0.85);
+          ctx.save();
+          ctx.strokeStyle = '#18061c';
+          ctx.lineWidth = hm.just ? 3.5 : 2;
+          ctx.beginPath();
+          ctx.arc(hm.x, hm.y, rad, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = hm.just ? '#ffe252' : (hm.big ? '#ff9eb0' : '#ffffff');
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(hm.x, hm.y, rad, 0, Math.PI * 2);
+          ctx.stroke();
+          const sp = Math.max(2, Math.round((1 - p) * (hm.just ? 16 : 8)));
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(hm.x - sp, hm.y - 1, sp * 2, 2);
+          ctx.fillRect(hm.x - 1, hm.y - sp, 2, sp * 2);
+          ctx.restore();
+        }
+
         // Particles & Floating Texts
         for (const p of particles) {
           ctx.fillStyle = p.col;
@@ -954,6 +1058,18 @@
           ? (Math.floor(time * 12) % 2 ? '#ffe270' : '#ff5e8c')
           : '#ff5e8c';
         ctx.fillRect(263, 6, Math.round((hype / 100) * 48), 4);
+
+        // Game-Mechanics #16: Race Your Ghost (live pace vs personal best!)
+        if (phase === 'play' && prevBestScore > 0) {
+          const elapsedFrac = Math.min(1, Math.max(0.05, (ROUND_SEC - timeLeft) / ROUND_SEC));
+          const ghostScore = Math.round(prevBestScore * elapsedFrac);
+          const diff = score - ghostScore;
+          ctx.font = 'bold 7px monospace';
+          ctx.fillStyle = 'rgba(18, 10, 28, 0.72)';
+          ctx.fillRect(86, 17, 102, 11);
+          ctx.fillStyle = diff >= 0 ? '#70ff9e' : '#ff9eb0';
+          ctx.fillText(`BEST比 ${diff >= 0 ? '+' : ''}${diff.toLocaleString()}`, 90, 25);
+        }
 
         // ---- Big 3-2-1 Final Countdown Overlay ----
         if (phase === 'play' && timeLeft <= 3 && timeLeft > 0) {
@@ -1052,15 +1168,23 @@
           ctx.fillStyle = '#9fe7ff';
           ctx.fillText(`同接: ${viewers}人 / 図鑑 ${(saveData.unlocked || []).length}/10`, 120, 120);
 
-          // Comment box
+          // Comment box (with Game-Mechanics #13 "So Close" hint if next tier exists)
           drawBox(36, 130, 248, 34, '#140812', '#f2d16b', '#592030');
+          const resNext = getNextTier();
           ctx.font = '8px monospace';
-          ctx.fillStyle = '#fff6e0';
-          if (resultMochi.comment.length > 26) {
-            ctx.fillText(`「${resultMochi.comment.slice(0, 26)}`, 42, 145);
-            ctx.fillText(` ${resultMochi.comment.slice(26)}」`, 42, 157);
+          if (resNext) {
+            ctx.fillStyle = '#ffe270';
+            ctx.fillText(`あと ${(resNext.minScore - score).toLocaleString()}点で【${resNext.name}】!`, 42, 144);
+            ctx.fillStyle = '#fff6e0';
+            ctx.fillText(`「${resultMochi.comment.slice(0, 24)}…」`, 42, 157);
           } else {
-            ctx.fillText(`「${resultMochi.comment}」`, 42, 145);
+            ctx.fillStyle = '#fff6e0';
+            if (resultMochi.comment.length > 26) {
+              ctx.fillText(`「${resultMochi.comment.slice(0, 26)}`, 42, 145);
+              ctx.fillText(` ${resultMochi.comment.slice(26)}」`, 42, 157);
+            } else {
+              ctx.fillText(`「${resultMochi.comment}」`, 42, 145);
+            }
           }
 
           ctx.textAlign = 'center';

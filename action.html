@@ -376,6 +376,22 @@
       let bossBarFill = 0; // dramatic fill-up animation (0..1)
       let bossPhase = 1;
       let bossDyingTimer = 0;
+      let hitMarks = [];
+      let lastRunProgress = 0;
+      let bestProgress = 0;
+
+      function spawnHitMark(x, y, big = false) {
+        hitMarks.push({ x, y, big, life: big ? 0.22 : 0.14, maxLife: big ? 0.22 : 0.14 });
+      }
+
+      function computeRunProgress() {
+        if (phase === 'clear') return 100;
+        if (bossActive) {
+          const bossDmgPct = Math.max(0, Math.min(1, (boss.maxHp - boss.hp) / boss.maxHp));
+          return Math.round(60 + bossDmgPct * 40);
+        }
+        return Math.round(Math.max(0, Math.min(60, (player.x / BOSS_ROOM_X) * 60)));
+      }
       let dropTimer = 5;
       let commentTimer = 1.5;
       let lastResult = null;
@@ -611,6 +627,8 @@
           bestScore = score;
           try { localStorage.setItem('sheep_rock_best', String(bestScore)); } catch {}
         }
+        lastRunProgress = computeRunProgress();
+        if (lastRunProgress > bestProgress) bestProgress = lastRunProgress;
         lastResult = evaluateResult(win);
         if (window.SheepSave) {
           const saved = window.SheepSave.recordAction({ score, rank: lastResult.rank, timeSec: runTime, viewers, cleared: win });
@@ -668,7 +686,7 @@
         for (const c of streamComments) c.x -= c.spd * dt;
         streamComments = streamComments.filter(c => c.x > -140);
 
-        // Particles
+        // Particles & Sakurai hit marks (keep animating during hitstop!)
         for (const p of particles) {
           p.x += p.vx * dt;
           p.y += p.vy * dt;
@@ -676,6 +694,8 @@
           p.life -= dt;
         }
         particles = particles.filter(p => p.life > 0);
+        for (const hm of hitMarks) hm.life -= dt;
+        hitMarks = hitMarks.filter(hm => hm.life > 0);
         if (shake > 0) shake = Math.max(0, shake - dt * 16);
 
         if (phase !== 'play') return;
@@ -802,8 +822,9 @@
         }
         shotWasDown = keys.shot;
 
-        // Gravity & platform collisions
-        player.vy = Math.min(340, player.vy + 640 * dt);
+        // Gravity & platform collisions (Sakurai #037: fall faster than rise for weighty feel)
+        const grav = player.vy > 0 ? 790 : 620;
+        player.vy = Math.min(370, player.vy + grav * dt);
         player.x += player.vx * dt;
         const minX = bossActive ? BOSS_ROOM_X : camX;
         const maxX = STAGE_W - player.w - 4;
@@ -943,27 +964,35 @@
 
           if (boss.state === 'idle' && boss.timer <= 0) {
             if (Math.random() < (bossPhase === 2 ? 0.52 : 0.55)) {
-              boss.state = 'jump';
-              boss.vy = bossPhase === 2 ? -275 : -255;
-              boss.vx = boss.dir * (bossPhase === 2 ? 105 : 86);
-              boss.grounded = false;
-              beep(180, 0.12, 'triangle', 0.05, -50);
+              boss.state = 'windup_jump';
+              boss.timer = bossPhase === 2 ? 0.34 : 0.44;
+              beep(420, 0.06, 'triangle', 0.04, 180);
             } else {
-              boss.state = 'shoot';
-              boss.timer = bossPhase === 2 ? 0.65 : 0.85;
-              const spread = bossPhase === 2 ? [-68, -34, 0, 34, 68] : [-38, 0, 38];
-              const bSpd = bossPhase === 2 ? 140 : 122;
-              spread.forEach(vy => {
-                eBullets.push({
-                  x: boss.x + (boss.dir === -1 ? -4 : boss.w),
-                  y: boss.y + 18,
-                  vx: boss.dir * bSpd,
-                  vy,
-                  w: 8, h: 8, col: bossPhase === 2 ? '#ff6e40' : '#ffa640',
-                });
-              });
-              beep(280, 0.09, 'square', 0.045, -70);
+              boss.state = 'windup_shoot';
+              boss.timer = bossPhase === 2 ? 0.34 : 0.44;
+              beep(520, 0.06, 'square', 0.035, -80);
             }
+          } else if (boss.state === 'windup_jump' && boss.timer <= 0) {
+            boss.state = 'jump';
+            boss.vy = bossPhase === 2 ? -275 : -255;
+            boss.vx = boss.dir * (bossPhase === 2 ? 105 : 86);
+            boss.grounded = false;
+            beep(180, 0.12, 'triangle', 0.05, -50);
+          } else if (boss.state === 'windup_shoot' && boss.timer <= 0) {
+            boss.state = 'shoot';
+            boss.timer = bossPhase === 2 ? 0.65 : 0.85;
+            const spread = bossPhase === 2 ? [-68, -34, 0, 34, 68] : [-38, 0, 38];
+            const bSpd = bossPhase === 2 ? 140 : 122;
+            spread.forEach(vy => {
+              eBullets.push({
+                x: boss.x + (boss.dir === -1 ? -4 : boss.w),
+                y: boss.y + 18,
+                vx: boss.dir * bSpd,
+                vy,
+                w: 8, h: 8, col: bossPhase === 2 ? '#ff6e40' : '#ffa640',
+              });
+            });
+            beep(280, 0.09, 'square', 0.045, -70);
           } else if (boss.state === 'shoot' && boss.timer <= 0) {
             boss.state = 'idle';
             boss.timer = bossPhase === 2 ? 0.62 : 0.88;
@@ -995,15 +1024,16 @@
             if (b.hitBoss) continue;
             if (rectsOverlap(b, boss)) {
               boss.hp = Math.max(0, boss.hp - b.dmg);
-              boss.hit = 0.12;
+              boss.hit = 0.14;
               b.hitBoss = true;
               hype = Math.min(100, hype + (b.big ? 8 : 3.5));
               score += b.big ? 120 : 50;
               spawnParticles(b.x, b.y, '#ffe270', b.big ? 7 : 4);
+              spawnHitMark(b.x, b.y, b.big);
               beep(b.big ? 400 : 320, 0.05, 'triangle', 0.045, 60);
               if (b.big) {
                 shake = Math.max(shake, 3);
-                hitStop = 0.025;
+                hitStop = 0.032;
               }
               if (!b.pierce) bullets.splice(i, 1);
               if (boss.hp <= 0) {
@@ -1311,13 +1341,31 @@
           }
         }
 
-        // Boss
+        // Boss (with Sakurai #047 hit micro-vibration & Game-Mechanics #9 wind-up telegraph!)
         if (bossActive && (boss.hp > 0 || bossDyingTimer > 0)) {
+          const bossVib = boss.hit > 0 ? Math.round(Math.sin(time * 95) * 2.5) : 0;
+          const bossSquashY = boss.state === 'windup_jump' ? 4 : 0;
+          const bx = Math.round(boss.x - camX) + bossVib;
+          const by = Math.round(boss.y) + bossSquashY;
           if (bossPhase === 2 && Math.floor(time * 14) % 2 === 0) {
             ctx.fillStyle = 'rgba(255, 80, 100, 0.28)';
-            ctx.fillRect(Math.round(boss.x - camX) - 3, Math.round(boss.y) - 3, boss.w + 6, boss.h + 6);
+            ctx.fillRect(bx - 3, by - 3, boss.w + 6, boss.h + 6);
           }
-          drawBoss(boss.x - camX, boss.y);
+          drawBoss(bx, by);
+          if (boss.state === 'windup_jump' || boss.state === 'windup_shoot') {
+            const cueCol = boss.state === 'windup_jump' ? '#70e8ff' : '#ff6e40';
+            const cueTxt = boss.state === 'windup_jump' ? '! JUMP !' : '! SHOT !';
+            ctx.font = 'bold 8px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#140618';
+            ctx.fillRect(bx + boss.w / 2 - 24, by - 16, 48, 12);
+            ctx.strokeStyle = cueCol;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(bx + boss.w / 2 - 24, by - 16, 48, 12);
+            ctx.fillStyle = Math.floor(time * 18) % 2 ? '#ffffff' : cueCol;
+            ctx.fillText(cueTxt, bx + boss.w / 2, by - 7);
+            ctx.textAlign = 'left';
+          }
         }
 
         // Player
@@ -1342,6 +1390,31 @@
         for (const p of particles) {
           ctx.fillStyle = p.col;
           ctx.fillRect(Math.round(p.x - camX), Math.round(p.y), 3, 3);
+        }
+
+        // Sakurai #130 dark-outlined multi-layer Hit Marks (visible on both light & dark bg!)
+        for (const hm of hitMarks) {
+          const sx = Math.round(hm.x - camX);
+          const sy = Math.round(hm.y);
+          const p = 1 - hm.life / hm.maxLife;
+          const rad = (hm.big ? 14 : 8) * (0.4 + p * 0.9);
+          ctx.save();
+          ctx.strokeStyle = '#18061c';
+          ctx.lineWidth = hm.big ? 3 : 2;
+          ctx.beginPath();
+          ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = hm.big ? '#ffe252' : '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+          ctx.stroke();
+          // Crisp cross spark
+          ctx.fillStyle = '#ffffff';
+          const sp = Math.max(2, Math.round((1 - p) * (hm.big ? 12 : 7)));
+          ctx.fillRect(sx - sp, sy - 1, sp * 2, 2);
+          ctx.fillRect(sx - 1, sy - sp, 2, sp * 2);
+          ctx.restore();
         }
 
         // Live scrolling viewer comments across sky!
@@ -1461,25 +1534,46 @@
           }
           ctx.textAlign = 'left';
         } else if ((phase === 'clear' || phase === 'gameover') && lastResult) {
-          ctx.fillStyle = 'rgba(18, 8, 24, 0.85)';
-          ctx.fillRect(52, 50, 216, 118);
+          ctx.fillStyle = 'rgba(18, 8, 24, 0.88)';
+          ctx.fillRect(46, 44, 228, 130);
           ctx.strokeStyle = lastResult.col;
           ctx.lineWidth = 2;
-          ctx.strokeRect(54, 52, 212, 114);
+          ctx.strokeRect(48, 46, 224, 126);
           ctx.textAlign = 'center';
           ctx.font = 'bold 13px monospace';
           ctx.fillStyle = lastResult.col;
-          ctx.fillText(phase === 'clear' ? 'STAGE CLEAR!!' : 'GAME OVER', 160, 76);
+          ctx.fillText(phase === 'clear' ? 'STAGE CLEAR!!' : 'GAME OVER', 160, 68);
           ctx.font = 'bold 9px monospace';
           ctx.fillStyle = '#ff9eb0';
-          ctx.fillText(lastResult.title, 160, 96);
+          ctx.fillText(lastResult.title, 160, 86);
           ctx.font = '8px monospace';
           ctx.fillStyle = '#ffffff';
-          ctx.fillText(`SCORE ${score} / 同接${viewers}人`, 160, 116);
-          ctx.fillText(`TIME ${runTime.toFixed(1)}s`, 160, 130);
-          if (Math.floor(time * 2.5) % 2 === 0) {
+          ctx.fillText(`SCORE ${score} / 同接${viewers}人 / ${runTime.toFixed(1)}s`, 160, 104);
+
+          // Game-Mechanics #13 "So Close" progress bar on defeat!
+          if (phase === 'gameover') {
+            const bx = 66, by = 118, bw = 188, bh = 8;
+            ctx.fillStyle = '#2c1836';
+            ctx.fillRect(bx, by, bw, bh);
+            ctx.fillStyle = '#ff70a6';
+            ctx.fillRect(bx, by, Math.round((lastRunProgress / 100) * bw), bh);
+            // Boss room tick (60%)
             ctx.fillStyle = '#ffe270';
-            ctx.fillText('ENTERでリトライ', 160, 150);
+            ctx.fillRect(bx + Math.round(0.6 * bw), by - 2, 2, bh + 4);
+            // Best attempt tick
+            if (bestProgress > 0) {
+              ctx.fillStyle = '#70e8ff';
+              ctx.fillRect(bx + Math.round((bestProgress / 100) * bw), by - 3, 2, bh + 6);
+            }
+            ctx.font = 'bold 7px monospace';
+            ctx.fillStyle = '#ffe270';
+            ctx.fillText(`到達度 ${lastRunProgress}% (あと${100 - lastRunProgress}%で撃破！ BEST ${bestProgress}%)`, 160, 140);
+          }
+
+          if (Math.floor(time * 2.5) % 2 === 0) {
+            ctx.font = 'bold 8px monospace';
+            ctx.fillStyle = '#ffe270';
+            ctx.fillText('ENTER / START で即リトライ！', 160, 160);
           }
           ctx.textAlign = 'left';
         }

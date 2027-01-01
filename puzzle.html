@@ -864,6 +864,7 @@
         const count = popCells.length;
         const avgX = popCells.reduce((a, p) => a + p.x, 0) / count;
         const avgY = popCells.reduce((a, p) => a + p.y, 0) / count;
+        const isPinch = getStackHeight() >= 8;
 
         for (const p of popCells) {
           board[p.y][p.x] = 0;
@@ -872,11 +873,15 @@
         popCells = [];
 
         const feverMult = feverTimer > 0 ? 2 : 1;
-        const pts = count * 100 * chain * chain * feverMult;
+        const pinchMult = isPinch ? 1.5 : 1;
+        const pts = Math.round(count * 100 * chain * chain * feverMult * pinchMult);
         score += pts;
         if (score > highScore) highScore = score;
         cleared += count;
         level = 1 + Math.floor(cleared / 24);
+
+        // Game-Mechanics #3: rising combo pitch chime
+        beep(Math.min(1320, 440 * Math.pow(1.12, chain - 1)), 0.09, 'triangle', 0.055, 80);
 
         if (feverTimer <= 0) {
           hype = Math.min(100, hype + count * 3 + chain * 12);
@@ -895,8 +900,9 @@
 
         const fx = BOARD_X + avgX * CELL + 8;
         const fy = BOARD_Y + avgY * CELL;
+        const ptsLabel = isPinch ? `PINCH! +${pts}` : `+${pts}`;
         if (chain >= 2) {
-          floatTexts.push({ x: fx, y: fy, text: `+${pts}`, col: '#ffe252', life: 1.0 });
+          floatTexts.push({ x: fx, y: fy, text: ptsLabel, col: isPinch ? '#ff70a6' : '#ffe252', life: 1.0 });
           shake = Math.min(7, chain + 2);
           if (chain === 2) {
             setDialogue('おっ、2れんさ！\nもこもこいい感じ♪', 'happy', 2.2);
@@ -910,11 +916,11 @@
             pushChat('お年玉あげたい', 'ぽん');
           }
         } else {
-          floatTexts.push({ x: fx, y: fy, text: `+${pts}`, col: '#ffffff', life: 0.7 });
+          floatTexts.push({ x: fx, y: fy, text: ptsLabel, col: isPinch ? '#ff9eb0' : '#ffffff', life: 0.75 });
           if (feverTimer <= 0 && moodTimer <= 0) {
-            setDialogue('ナイスメェ〜！', 'happy', 1.3);
+            setDialogue(isPinch ? 'ピンチ×1.5倍！\nナイス返しメェ！' : 'ナイスメェ〜！', 'happy', 1.3);
           }
-          if (Math.random() < 0.55) pushChat('ナイス！');
+          if (Math.random() < 0.55) pushChat(isPinch ? '神回避×1.5!!' : 'ナイス！');
         }
 
         if (!startGravityCascade()) {
@@ -1539,6 +1545,20 @@
           ctx.fillText(`> ${shortText}`, RX + 6, cy);
         });
 
+        // Sakurai #006 Risk-Reward badge when stack is high
+        if (phase === 'play' && getStackHeight() >= 8) {
+          ctx.fillStyle = Math.floor(time * 8) % 2 ? '#c9263c' : '#5e1428';
+          ctx.fillRect(BOARD_X + 8, BOARD_Y + 4, COLS * CELL - 16, 13);
+          ctx.strokeStyle = '#ffe270';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(BOARD_X + 8, BOARD_Y + 4, COLS * CELL - 16, 13);
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 7px monospace';
+          ctx.fillStyle = '#ffe270';
+          ctx.fillText('PINCH! SCORE ×1.5', BOARD_X + (COLS * CELL) / 2, BOARD_Y + 13);
+          ctx.textAlign = 'left';
+        }
+
         // Title / Omikuji Result Overlay inside board
         if (phase === 'title') {
           ctx.fillStyle = 'rgba(20, 6, 14, 0.84)';
@@ -1562,28 +1582,45 @@
           }
           ctx.textAlign = 'left';
         } else if (phase === 'gameover' && lastResult) {
-          ctx.fillStyle = 'rgba(20, 6, 14, 0.88)';
-          ctx.fillRect(BOARD_X, BOARD_Y + 34, COLS * CELL, 120);
+          ctx.fillStyle = 'rgba(20, 6, 14, 0.9)';
+          ctx.fillRect(BOARD_X, BOARD_Y + 24, COLS * CELL, 140);
           ctx.strokeStyle = lastResult.col;
           ctx.lineWidth = 2;
-          ctx.strokeRect(BOARD_X + 2, BOARD_Y + 36, COLS * CELL - 4, 116);
+          ctx.strokeRect(BOARD_X + 2, BOARD_Y + 26, COLS * CELL - 4, 136);
+          const bcx = BOARD_X + (COLS * CELL) / 2;
           ctx.textAlign = 'center';
           ctx.font = 'bold 8px monospace';
           ctx.fillStyle = '#fff0d4';
-          ctx.fillText('2027年 おみくじ', BOARD_X + (COLS * CELL) / 2, BOARD_Y + 53);
+          ctx.fillText('2027年 おみくじ', bcx, BOARD_Y + 42);
           ctx.font = 'bold 14px monospace';
           ctx.fillStyle = lastResult.col;
-          ctx.fillText(lastResult.fortune, BOARD_X + (COLS * CELL) / 2, BOARD_Y + 75);
+          ctx.fillText(lastResult.fortune, bcx, BOARD_Y + 62);
           ctx.font = 'bold 8px monospace';
           ctx.fillStyle = '#ff9eb0';
-          ctx.fillText(lastResult.title, BOARD_X + (COLS * CELL) / 2, BOARD_Y + 92);
+          ctx.fillText(lastResult.title, bcx, BOARD_Y + 78);
           ctx.font = '8px monospace';
           ctx.fillStyle = '#ffffff';
-          ctx.fillText(`SCORE ${score}`, BOARD_X + (COLS * CELL) / 2, BOARD_Y + 111);
-          ctx.fillText(`MAX ${maxChain}れんさ`, BOARD_X + (COLS * CELL) / 2, BOARD_Y + 124);
-          if (Math.floor(time * 2.5) % 2 === 0) {
+          ctx.fillText(`SCORE ${score}`, bcx, BOARD_Y + 95);
+          ctx.fillText(`MAX ${maxChain}れんさ`, bcx, BOARD_Y + 108);
+
+          // Game-Mechanics #13 "So Close" next fortune bar
+          const nextMap = { '末吉': ['吉', 400], '吉': ['小吉', 1200], '小吉': ['中吉', 3000], '中吉': ['大吉', 6000], '大吉': ['超大吉', 12000] };
+          const nxt = nextMap[lastResult.fortune];
+          if (nxt && score < nxt[1]) {
+            const pct = Math.min(1, score / nxt[1]);
+            ctx.fillStyle = '#301424';
+            ctx.fillRect(BOARD_X + 10, BOARD_Y + 116, COLS * CELL - 20, 6);
             ctx.fillStyle = '#ffe270';
-            ctx.fillText('ENTERでリトライ', BOARD_X + (COLS * CELL) / 2, BOARD_Y + 141);
+            ctx.fillRect(BOARD_X + 10, BOARD_Y + 116, Math.round((COLS * CELL - 20) * pct), 6);
+            ctx.font = 'bold 7px monospace';
+            ctx.fillStyle = '#9fe7ff';
+            ctx.fillText(`あと${nxt[1] - score}で${nxt[0]}!`, bcx, BOARD_Y + 132);
+          }
+
+          if (Math.floor(time * 2.5) % 2 === 0) {
+            ctx.font = 'bold 8px monospace';
+            ctx.fillStyle = '#ffe270';
+            ctx.fillText('STARTで即リトライ', bcx, BOARD_Y + 150);
           }
           ctx.textAlign = 'left';
         }
