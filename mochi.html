@@ -20,6 +20,7 @@
   <script src="./save.js"></script>
   <script src="./mochi_data.js"></script>
   <script src="./mochi_audio.js"></script>
+  <script src="./vfx_neju.js"></script>
   <style>
     .pixelated {
       image-rendering: pixelated;
@@ -233,6 +234,7 @@
 
       const MD = window.MochiData;
       const MA = window.MochiAudio;
+      const VFX = window.NejuVFX ? window.NejuVFX.create({ isSoundOn: () => MA.enabled }) : null;
 
       // Saved state
       let saveData = window.SheepSave
@@ -257,6 +259,8 @@
       let lastTickSec = ROUND_SEC;
       let resultMochi = null;
       let isNewUnlock = false;
+      let lastTierIdx = 0;
+      let spurtBannerShown = false;
 
       // Mallet & mochi squash physics
       let malletSwing = 0; // 0=raised, 1=down impact
@@ -355,6 +359,9 @@
         listenerFlipAnim = 0;
         resultMochi = null;
         isNewUnlock = false;
+        lastTierIdx = 0;
+        spurtBannerShown = false;
+        if (VFX) VFX.clearAll();
         particles = [];
         floatTexts = [];
         streamComments = [];
@@ -432,6 +439,25 @@
             pushComment(pick(MD.CHEER_COMMENTS.fever), '#ffe270', true);
             pushComment('もこもこFEVER!!', '#ff85a8', true);
             MA.playFever();
+            if (VFX) VFX.triggerBanner('速報', 'もこもこFEVER 2倍タイム突入!!', '#c9263c', 1.35);
+          }
+        }
+
+        // neju_xx式 VFX triggers during gameplay
+        if (VFX) {
+          if (altStreak === 18 || altStreak === 48) {
+            VFX.triggerDash('神速ぺったん!!', '#70e8ff', 0.68);
+          }
+          if (hits === 55) {
+            VFX.triggerThought('（うわ、腕もげそうメェ…）', 102, 70, 1.7);
+          }
+          const tier = getCurrentTier();
+          const tierIdx = MD.MOCHI_TYPES.indexOf(tier);
+          if (tierIdx > lastTierIdx) {
+            lastTierIdx = tierIdx;
+            if (tierIdx === 4 || tierIdx === 6 || tierIdx === 8 || tierIdx === 9) {
+              VFX.triggerWipe(`${tier.rank}突破!`, 'excited', 1.2, 'right');
+            }
           }
         }
 
@@ -464,6 +490,15 @@
         pushComment(`完成：${resultMochi.name}！`, resultMochi.col, true);
         pushComment(`伸び ${stretchM.toFixed(1)}m すごw`, '#ffe270');
         MA.playResult(resultMochi.rank);
+        if (VFX) {
+          VFX.triggerMosaic(36, 48, 76, 76, '完成は…!?', 0.55);
+          if (resultMochi.rank === 'C') {
+            VFX.triggerCrack(160, 112, 1.5);
+            VFX.triggerSepia('〜お米のままだった〜', 2.0);
+          } else if (resultMochi.rank === 'SS' || resultMochi.rank === 'SSS') {
+            VFX.triggerSpotlight(74, 86, 48, `${resultMochi.rank} 神餅降臨!!`, 1.45);
+          }
+        }
         updateSharePanel();
         renderZukan();
       }
@@ -531,9 +566,10 @@
         mochiVel += (-mochiSquash * 140 - mochiVel * 12) * dt;
         mochiSquash += mochiVel * dt;
 
-        // BGM
+        // BGM & VFX
         const urgent = phase === 'play' && timeLeft <= 3;
         MA.updateBgm(dt, phase === 'play', feverTimer > 0, urgent);
+        if (VFX) VFX.update(dt);
 
         if (phase !== 'play') return;
 
@@ -543,6 +579,10 @@
         if (curSec <= 3 && curSec > 0 && curSec < lastTickSec) {
           MA.playTick(true);
           pushComment(`あと${curSec}びょう！！`, '#ff85a8', true);
+          if (curSec === 3 && !spurtBannerShown) {
+            spurtBannerShown = true;
+            if (VFX) VFX.triggerBanner('速報', 'ラスト3秒！スコア×1.25倍!!', '#d95b16', 1.25);
+          }
         }
         lastTickSec = curSec;
         if (timeLeft <= 0) {
@@ -1032,6 +1072,7 @@
           ctx.textAlign = 'left';
         }
 
+        if (VFX) VFX.render(ctx);
         ctx.restore();
       }
 

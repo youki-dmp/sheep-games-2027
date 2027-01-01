@@ -17,6 +17,7 @@
     }
   </style>
   <script src="./save.js"></script>
+  <script src="./vfx_neju.js"></script>
   <style>
     .pixelated {
       image-rendering: pixelated;
@@ -290,6 +291,7 @@
       // Audio
       let audioCtx = null;
       let soundOn = false;
+      const VFX = window.NejuVFX ? window.NejuVFX.create({ isSoundOn: () => soundOn }) : null;
       let bgmTimer = 0;
       let bgmStep = 0;
       const BGM_STAGE = [
@@ -468,6 +470,7 @@
 
       function startGame() {
         resetEntities();
+        if (VFX) VFX.clearAll();
         phase = 'play';
         updateSharePanel();
         pushStreamComment('あけおめスタート！', '#ffe270', true);
@@ -494,6 +497,7 @@
           spawnParticles(sx, sy + 2, '#ffe252', 6);
           beep(640, 0.14, 'sawtooth', 0.05, 320);
           pushStreamComment('黄金ひつじバスター！', '#ffe270');
+          if (VFX) VFX.triggerDash('黄金バスター!!', '#ffe252', 0.6);
         } else if (superTimer > 0) {
           // 3-way Superchat spread!
           [-65, 0, 65].forEach(vy => {
@@ -579,11 +583,29 @@
           setTimeout(() => beep(659.25, 0.1, 'square', 0.06), 90);
           setTimeout(() => beep(783.99, 0.1, 'square', 0.06), 180);
           setTimeout(() => beep(1046.5, 0.35, 'square', 0.07), 270);
+          if (VFX) {
+            VFX.triggerSplit('WIN! 撃破!!', 'LOSE... 鏡餅', '#c9263c', '#1d3560', 1.45);
+            VFX.triggerSpotlight(
+              Math.max(40, Math.min(280, player.x - camX + 9)),
+              Math.max(40, Math.min(180, player.y + 12)),
+              46,
+              'STAGE CLEAR!!',
+              1.45
+            );
+          }
         } else {
           pushStreamComment('ドンマイ！！', '#9fe7ff', true);
           pushStreamComment('もう1回みよう', '#ffb3c6');
           beep(293.66, 0.18, 'sawtooth', 0.06, -90);
           setTimeout(() => beep(220.00, 0.3, 'sawtooth', 0.06, -110), 170);
+          if (VFX) {
+            VFX.triggerCrack(
+              Math.max(40, Math.min(280, player.x - camX + 9)),
+              Math.max(40, Math.min(180, player.y + 12)),
+              1.6
+            );
+            VFX.triggerSepia('〜配信事故〜', 2.2);
+          }
         }
         if (score > bestScore) {
           bestScore = score;
@@ -633,11 +655,14 @@
         beep(180, 0.14, 'sawtooth', 0.06, -90);
         if (player.hp <= 0) {
           finishGame(false);
+        } else if (player.hp <= 2 && VFX) {
+          VFX.triggerThought('（あと少しで配信終了メェ…）', 150, 56, 1.8);
         }
       }
 
       function update(dt) {
         time += dt;
+        if (VFX) VFX.update(dt);
 
         // Scrolling stream comments always drift
         for (const c of streamComments) c.x -= c.spd * dt;
@@ -816,6 +841,7 @@
             camX = BOSS_ROOM_X;
             pushStreamComment('ボス：カガミモチMk-II登場！', '#ffe270', true);
             beep(220, 0.14, 'sawtooth', 0.05, 110);
+            if (VFX) VFX.triggerSplit('SHEEP ROCK', 'カガミモチMk-II', '#c9263c', '#1e325c', 1.45);
           }
         } else {
           camX = BOSS_ROOM_X;
@@ -906,6 +932,10 @@
             pushStreamComment('あと半分！がんばれ！', '#ffe270', true);
             beep(330, 0.12, 'sawtooth', 0.06, -120);
             setTimeout(() => beep(220, 0.18, 'sawtooth', 0.06, -60), 110);
+            if (VFX) {
+              VFX.triggerBanner('速報', 'カガミモチMk-II 怒りモード突入!!', '#c9263c', 1.4);
+              VFX.triggerWipe('ヤバい!!', 'panic', 1.25, 'left');
+            }
           }
 
           boss.timer -= dt;
@@ -981,6 +1011,7 @@
                 eBullets = [];
                 bullets = [];
                 pushStreamComment('ボス撃破ああああ！', '#ffe270', true);
+                if (VFX) VFX.triggerFilm('ボス撃破 名シーン!!', 1.05);
                 return;
               }
             }
@@ -1018,6 +1049,10 @@
               pushStreamComment('3WAYスパチャタイム！', '#ff70a6', true);
               beep(659.25, 0.08, 'square', 0.05);
               setTimeout(() => beep(1046.5, 0.16, 'square', 0.05), 80);
+              if (VFX) {
+                VFX.triggerBanner('速報', 'スパチャ3WAY弾 発動!!', '#b8256a', 1.2);
+                VFX.triggerWipe('神スパチャ!', 'excited', 1.1, 'left');
+              }
             } else {
               score += 350;
               viewers += 40;
@@ -1449,6 +1484,7 @@
           ctx.textAlign = 'left';
         }
 
+        if (VFX) VFX.render(ctx);
         ctx.restore();
       }
 

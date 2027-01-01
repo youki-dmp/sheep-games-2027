@@ -17,6 +17,7 @@
     }
   </style>
   <script src="./save.js"></script>
+  <script src="./vfx_neju.js"></script>
   <style>
     .pixelated {
       image-rendering: pixelated;
@@ -350,6 +351,7 @@
       // Audio (Web Audio chiptune synth)
       let audioCtx = null;
       let soundOn = false;
+      const VFX = window.NejuVFX ? window.NejuVFX.create({ isSoundOn: () => soundOn }) : null;
       let bgmTimer = 0;
       let bgmStep = 0;
       // Upbeat Japanese pentatonic (Yo scale) New Year chiptune vibe
@@ -541,12 +543,23 @@
           setTimeout(() => beep(659.25, 0.1, 'square', 0.06), 90);
           setTimeout(() => beep(783.99, 0.1, 'square', 0.06), 180);
           setTimeout(() => beep(1046.5, 0.28, 'square', 0.07), 270);
+          if (VFX) {
+            if (lastResult.fortune === '超大吉' || lastResult.fortune === '大吉') {
+              VFX.triggerSpotlight(238, 108, 48, `【${lastResult.fortune}】神引き!!`, 1.45);
+            } else if (lastResult.fortune === '末吉') {
+              VFX.triggerSepia('〜こたつでリベンジ〜', 1.9);
+            }
+          }
         } else {
           setDialogue(`あわわ…結果は\n【${lastResult.fortune}】だメェ！`, lastResult.mood, 99);
           pushChat('ドンマイ！！', 'SFC勢');
           pushChat(`おみくじ${lastResult.fortune}！`, 'ぽん');
           beep(330, 0.18, 'sawtooth', 0.06, -80);
           setTimeout(() => beep(247, 0.25, 'sawtooth', 0.06, -120), 170);
+          if (VFX) {
+            VFX.triggerCrack(66, 112, 1.5);
+            VFX.triggerSepia('〜フラグ回収〜', 2.2);
+          }
         }
       }
 
@@ -561,6 +574,7 @@
         feverTimer = 0;
         timeLeft = 60;
         lastResult = null;
+        if (VFX) VFX.clearAll();
         particles = [];
         floatTexts = [];
         popCells = [];
@@ -812,6 +826,14 @@
               life: 0.95,
               maxLife: 0.95,
             };
+            if (VFX) {
+              if (chain === 2) VFX.triggerBanner('連鎖', '2れんさ！ナイス〜♪', '#d44270', 1.05);
+              else if (chain === 3) VFX.triggerWipe('3れんさ!!', 'excited', 1.25, 'right');
+              else if (chain >= 4) {
+                VFX.triggerFilm(`${chain}れんさ 名シーン!!`, 0.9);
+                VFX.triggerDash(`${chain}れんさ!!`, '#ffe270', 0.7);
+              }
+            }
           }
         } else {
           if (mode === 'time60' && timeLeft <= 0) {
@@ -822,6 +844,7 @@
           if (topHeight >= 9 && phase !== 'gameover') {
             setDialogue('キャー！たかいよぉ！\nおちついてけして！', 'panic', 2.5);
             if (Math.random() < 0.65) pushChat('あぶない！！', 'ユキ');
+            if (VFX) VFX.triggerThought('（これ詰みかけてない…？）', 108, 54, 1.8);
           }
           phase = 'play';
           spawnPair();
@@ -916,6 +939,7 @@
       // Update Loop
       function update(dt) {
         time += dt;
+        if (VFX) VFX.update(dt);
 
         // Confetti drift
         const cSpeed = feverTimer > 0 ? 2.6 : 1;
@@ -1564,6 +1588,7 @@
           ctx.textAlign = 'left';
         }
 
+        if (VFX) VFX.render(ctx);
         ctx.restore();
       }
 
